@@ -86,6 +86,8 @@ The package installs:
 | `/etc/pam.d/hamstor` | PAM service file (a conffile: your changes are kept on updates) |
 | `/usr/lib/systemd/system/hamstor.service` | systemd unit |
 | `/usr/share/doc/hamstor/` | This documentation, changelog, copyright (AGPL-3.0-only) and third-party notices |
+| `/usr/share/hamstor/hamstor-minisign.pub` | Public key of the releases, for checking later updates (see [Verify the download](#verify-the-download)) |
+| `/usr/share/lintian/overrides/hamstor` | Notes for the package checker `lintian`; not used by hamstor |
 
 During installation the package
 
