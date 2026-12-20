@@ -4,7 +4,9 @@ All notable changes to hamstor are documented in this file. The format is based 
 
 ## [Unreleased]
 
-This section becomes version 0.1.0 when `v0.1.0` is tagged (see [RELEASING.md](https://github.com/hamstor-nas/hamstor/blob/main/docs/RELEASING.md)).
+## [0.1.0] - 2026-12-20
+
+First public release. "Changed" and "Fixed" describe changes during the development before it.
 
 ### Added
 - Disclaimer in the README, in [INSTALL.md](https://github.com/hamstor-nas/hamstor/blob/main/docs/INSTALL.md) and, in short, on the login page: no warranty (sections 15 and 16 of the license), hamstor can irreversibly destroy data, keep tested backups.
