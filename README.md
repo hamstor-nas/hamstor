@@ -82,6 +82,7 @@ The same key is in [`packaging/release/hamstor-minisign.pub`](https://github.com
 - [Network shares (NFS)](https://github.com/hamstor-nas/hamstor/blob/main/docs/NFS.md)
 - [Dashboard](https://github.com/hamstor-nas/hamstor/blob/main/docs/DASHBOARD.md)
 - [Notifications](https://github.com/hamstor-nas/hamstor/blob/main/docs/NOTIFICATIONS.md)
+- [Security policy](https://github.com/hamstor-nas/hamstor/blob/main/SECURITY.md): how to report a vulnerability privately
 - [Releasing](https://github.com/hamstor-nas/hamstor/blob/main/docs/RELEASING.md) (for the maintainer)
 - [Changelog](https://github.com/hamstor-nas/hamstor/blob/main/CHANGELOG.md)
 - [Third-party notices](https://github.com/hamstor-nas/hamstor/blob/main/THIRD_PARTY_NOTICES.md)
