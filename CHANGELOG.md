@@ -8,6 +8,12 @@ All notable changes to hamstor are documented in this file. The format is based 
 
 First public release. "Changed" and "Fixed" describe changes during the development before it.
 
+### Known limitations
+- Network shares (SMB) have not been tested with real Windows or macOS clients, only with `smbclient` and the Linux kernel client.
+- NFS exports have not been tested with real remote clients, only with a client on the same machine.
+- Systems that boot from ZFS have not been tested, including the protection of their root pool.
+- hamstor is a hobby project, provided without warranty; see the disclaimer in the [README](https://github.com/hamstor-nas/hamstor/blob/main/README.md#disclaimer).
+
 ### Added
 - Disclaimer in the README, in [INSTALL.md](https://github.com/hamstor-nas/hamstor/blob/main/docs/INSTALL.md) and, in short, on the login page: no warranty (sections 15 and 16 of the license), hamstor can irreversibly destroy data, keep tested backups.
 - Release tooling: `packaging/release/build-in-container.sh` builds the package from a clean clone of the commit in a Debian 13 container with podman (tests and build without network, `SOURCE_DATE_EPOCH` from the commit; two builds of the same commit are identical) and refuses a release tag with a changed tree, a lightweight tag or the placeholder key. `sign.sh` checks the `.buildinfo` file for traces of the build machine, writes `SHA256SUMS` for the package and the `.buildinfo` file and signs it with minisign (the passphrase is typed into minisign only); `verify.sh` checks a download for users, including the `.buildinfo` file if it was downloaded. A release has four files: the package, the `.buildinfo` file, `SHA256SUMS` and `SHA256SUMS.minisig`. Builds from the tag `vX.Y.Z` are `hamstor_X.Y.Z_amd64.deb`. The public key `packaging/release/hamstor-minisign.pub` (key ID `E83DE8E472B20DA9`) is published in the README and `docs/INSTALL.md` and shipped as `/usr/share/hamstor/hamstor-minisign.pub`, for checking later updates. See [RELEASING.md](https://github.com/hamstor-nas/hamstor/blob/main/docs/RELEASING.md) and `docs/INSTALL.md`, "Verify the download".
