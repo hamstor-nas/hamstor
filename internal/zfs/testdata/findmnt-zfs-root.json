@@ -1,0 +1,9 @@
+{
+   "filesystems": [
+      {
+         "target": "/",
+         "source": "rpool/ROOT/debian",
+         "fstype": "zfs"
+      }
+   ]
+}

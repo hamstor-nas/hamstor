@@ -1,0 +1,24 @@
+  pool: missing
+    id: 14917544975521175050
+ state: DEGRADED
+status: One or more devices are missing from the system.
+action: The pool can be imported despite missing or damaged devices.  The
+	fault tolerance of the pool may be compromised if imported.
+   see: https://openzfs.github.io/openzfs-docs/msg/ZFS-8000-2Q
+config:
+
+	missing            DEGRADED
+	  mirror-0         DEGRADED
+	    /srv/pools/b1  ONLINE
+	    /srv/pools/b2  UNAVAIL  cannot open
+
+  pool: healthy
+    id: 18399987758952074305
+ state: ONLINE
+action: The pool can be imported using its name or numeric identifier.
+config:
+
+	healthy            ONLINE
+	  mirror-0         ONLINE
+	    /srv/pools/a1  ONLINE
+	    /srv/pools/a2  ONLINE

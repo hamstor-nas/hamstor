@@ -1,0 +1,105 @@
+{
+  "output_version": {
+    "command": "zpool status",
+    "vers_major": 0,
+    "vers_minor": 1
+  },
+  "pools": {
+    "media": {
+      "name": "media",
+      "state": "ONLINE",
+      "pool_guid": "1234567890123456789",
+      "txg": "4122334",
+      "spa_version": "5000",
+      "zpl_version": "5",
+      "status": "One or more devices has experienced an error resulting in data\n\tcorruption.  Applications may be affected.",
+      "action": "Restore the file in question if possible.  Otherwise restore the\n\tentire pool from backup.",
+      "msgid": "ZFS-8000-8A",
+      "moreinfo": "https://openzfs.github.io/openzfs-docs/msg/ZFS-8000-8A",
+      "scan_stats": {
+        "function": "SCRUB",
+        "state": "FINISHED",
+        "start_time": 1794097441,
+        "end_time": 1794107565,
+        "to_examine": 2199023255552,
+        "examined": 2199023255552,
+        "skipped": 4194304,
+        "processed": 65536,
+        "errors": 3,
+        "bytes_per_scan": 0,
+        "pass_start": 1794097441,
+        "scrub_pause": 0,
+        "scrub_spent_paused": 0,
+        "issued_bytes_per_scan": 0,
+        "issued": 2199023255552
+      },
+      "vdevs": {
+        "media": {
+          "name": "media",
+          "vdev_type": "root",
+          "guid": 1600000000000000005,
+          "class": "normal",
+          "state": "ONLINE",
+          "alloc_space": 0,
+          "total_space": 0,
+          "def_space": 0,
+          "read_errors": 0,
+          "write_errors": 0,
+          "checksum_errors": 0,
+          "vdevs": {
+            "mirror-0": {
+              "name": "mirror-0",
+              "vdev_type": "mirror",
+              "guid": 1600000000000000008,
+              "class": "normal",
+              "state": "ONLINE",
+              "alloc_space": 0,
+              "total_space": 0,
+              "def_space": 0,
+              "read_errors": 0,
+              "write_errors": 0,
+              "checksum_errors": 0,
+              "vdevs": {
+                "ata-WDC_WD40EFRX-68N32N0_WD-EXAMPLE0006": {
+                  "name": "ata-WDC_WD40EFRX-68N32N0_WD-EXAMPLE0006",
+                  "vdev_type": "disk",
+                  "guid": 17000000000000000040,
+                  "path": "/dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-EXAMPLE0006-part1",
+                  "devid": "ata-WDC_WD40EFRX-68N32N0_WD-EXAMPLE0006-part1",
+                  "phys_path": "pci-0000:00:17.0-ata-1.0",
+                  "whole_disk": 1,
+                  "class": "normal",
+                  "state": "ONLINE",
+                  "rep_dev_size": 4398046511104,
+                  "phys_space": 4398046511104,
+                  "read_errors": 0,
+                  "write_errors": 0,
+                  "checksum_errors": 14,
+                  "slow_ios": 0
+                },
+                "ata-WDC_WD40EFRX-68N32N0_WD-EXAMPLE0007": {
+                  "name": "ata-WDC_WD40EFRX-68N32N0_WD-EXAMPLE0007",
+                  "vdev_type": "disk",
+                  "guid": 17000000000000000040,
+                  "path": "/dev/disk/by-id/ata-WDC_WD40EFRX-68N32N0_WD-EXAMPLE0007-part1",
+                  "devid": "ata-WDC_WD40EFRX-68N32N0_WD-EXAMPLE0007-part1",
+                  "phys_path": "pci-0000:00:17.0-ata-1.0",
+                  "whole_disk": 1,
+                  "class": "normal",
+                  "state": "ONLINE",
+                  "rep_dev_size": 4398046511104,
+                  "phys_space": 4398046511104,
+                  "read_errors": 2,
+                  "write_errors": 0,
+                  "checksum_errors": 3,
+                  "slow_ios": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "error_count": 3
+    }
+  }
+}

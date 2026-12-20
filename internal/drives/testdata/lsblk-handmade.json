@@ -1,0 +1,265 @@
+{
+  "blockdevices": [
+    {
+      "name": "loop0",
+      "path": "/dev/loop0",
+      "type": "loop",
+      "size": 67108864,
+      "model": null,
+      "serial": null,
+      "rota": true,
+      "tran": null,
+      "fstype": null,
+      "mountpoints": [
+        "/snap/core/1"
+      ],
+      "pkname": null
+    },
+    {
+      "name": "sdb",
+      "path": "/dev/sdb",
+      "type": "disk",
+      "size": 4000787030016,
+      "model": "WDC WD40EFRX-68N32N0",
+      "serial": "FAKE-0001",
+      "rota": true,
+      "tran": "sata",
+      "fstype": null,
+      "mountpoints": [
+        null
+      ],
+      "pkname": null,
+      "children": [
+        {
+          "name": "sdb1",
+          "path": "/dev/sdb1",
+          "type": "part",
+          "size": 4000776716288,
+          "model": null,
+          "serial": null,
+          "rota": true,
+          "tran": null,
+          "fstype": "zfs_member",
+          "mountpoints": [
+            null
+          ],
+          "pkname": "sdb"
+        },
+        {
+          "name": "sdb9",
+          "path": "/dev/sdb9",
+          "type": "part",
+          "size": 8388608,
+          "model": null,
+          "serial": null,
+          "rota": true,
+          "tran": null,
+          "fstype": null,
+          "mountpoints": [
+            null
+          ],
+          "pkname": "sdb"
+        }
+      ]
+    },
+    {
+      "name": "sdc",
+      "path": "/dev/sdc",
+      "type": "disk",
+      "size": 4000787030016,
+      "model": "WDC WD40EFRX-68N32N0",
+      "serial": "FAKE-0002",
+      "rota": "1",
+      "tran": "sata",
+      "fstype": null,
+      "mountpoints": [
+        null
+      ],
+      "pkname": null,
+      "children": [
+        {
+          "name": "sdc1",
+          "path": "/dev/sdc1",
+          "type": "part",
+          "size": 4000776716288,
+          "model": null,
+          "serial": null,
+          "rota": "1",
+          "tran": null,
+          "fstype": "zfs_member",
+          "mountpoints": [
+            null
+          ],
+          "pkname": "sdc"
+        }
+      ]
+    },
+    {
+      "name": "sdd",
+      "path": "/dev/sdd",
+      "type": "disk",
+      "size": 8001563222016,
+      "model": "ST8000VN004-2M2101",
+      "serial": "FAKE-0004",
+      "rota": true,
+      "tran": "sata",
+      "fstype": null,
+      "mountpoints": [
+        null
+      ],
+      "pkname": null
+    },
+    {
+      "name": "sde",
+      "path": "/dev/sde",
+      "type": "disk",
+      "size": 4000787030016,
+      "model": "WDC WD40EFRX-68N32N0",
+      "serial": "FAKE-0005",
+      "rota": true,
+      "tran": "sata",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null
+    },
+    {
+      "name": "sr0",
+      "path": "/dev/sr0",
+      "type": "rom",
+      "size": 1073741312,
+      "model": "QEMU DVD-ROM",
+      "serial": "FAKE-0006",
+      "rota": true,
+      "tran": "ata",
+      "fstype": null,
+      "mountpoints": [
+        null
+      ],
+      "pkname": null
+    },
+    {
+      "name": "vda",
+      "path": "/dev/vda",
+      "type": "disk",
+      "size": 34359738368,
+      "model": null,
+      "serial": null,
+      "rota": "1",
+      "tran": null,
+      "fstype": null,
+      "mountpoints": [
+        null
+      ],
+      "pkname": null,
+      "children": [
+        {
+          "name": "vda1",
+          "path": "/dev/vda1",
+          "type": "part",
+          "size": 33284947968,
+          "model": null,
+          "serial": null,
+          "rota": true,
+          "tran": null,
+          "fstype": "ext4",
+          "mountpoints": [
+            "/"
+          ],
+          "pkname": "vda"
+        },
+        {
+          "name": "vda2",
+          "path": "/dev/vda2",
+          "type": "part",
+          "size": 1,
+          "model": null,
+          "serial": null,
+          "rota": true,
+          "tran": null,
+          "fstype": null,
+          "mountpoints": [
+            null
+          ],
+          "pkname": "vda"
+        },
+        {
+          "name": "vda5",
+          "path": "/dev/vda5",
+          "type": "part",
+          "size": 1072693248,
+          "model": null,
+          "serial": null,
+          "rota": true,
+          "tran": null,
+          "fstype": "crypto_LUKS",
+          "mountpoints": [
+            null
+          ],
+          "pkname": "vda",
+          "children": [
+            {
+              "name": "vda5_crypt",
+              "path": "/dev/mapper/vda5_crypt",
+              "type": "crypt",
+              "size": 1070596096,
+              "model": null,
+              "serial": null,
+              "rota": true,
+              "tran": null,
+              "fstype": "LVM2_member",
+              "mountpoints": [
+                null
+              ],
+              "pkname": "vda5",
+              "children": [
+                {
+                  "name": "vg-swap",
+                  "path": "/dev/mapper/vg-swap",
+                  "type": "lvm",
+                  "size": 1069547520,
+                  "model": null,
+                  "serial": null,
+                  "rota": true,
+                  "tran": null,
+                  "fstype": "swap",
+                  "mountpoints": [
+                    "[SWAP]"
+                  ],
+                  "pkname": "dm-0"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nvme1n1",
+      "path": "/dev/nvme1n1",
+      "type": "disk",
+      "size": 2000398934016,
+      "model": "FAKE NVMe SSD 2TB",
+      "serial": "FAKE-0003",
+      "rota": false,
+      "tran": "nvme",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null
+    },
+    {
+      "name": "zram0",
+      "path": "/dev/zram0",
+      "type": "disk",
+      "size": 4294967296,
+      "model": null,
+      "serial": null,
+      "rota": false,
+      "tran": null,
+      "fstype": null,
+      "mountpoints": [
+        "[SWAP]"
+      ],
+      "pkname": null
+    }
+  ]
+}

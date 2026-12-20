@@ -1,0 +1,90 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "path": "/dev/sda",
+      "type": "disk",
+      "size": 480103981056,
+      "model": "KINGSTON SEDC500R480G",
+      "serial": "REDACTED",
+      "rota": false,
+      "tran": "sata",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null
+    },
+    {
+      "name": "sdb",
+      "path": "/dev/sdb",
+      "type": "disk",
+      "size": 480103981056,
+      "model": "KINGSTON SEDC500R480G",
+      "serial": "REDACTED",
+      "rota": false,
+      "tran": "sata",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null
+    },
+    {
+      "name": "nvme0n1",
+      "path": "/dev/nvme0n1",
+      "type": "disk",
+      "size": 250059350016,
+      "model": "Samsung SSD 970 EVO Plus 250GB",
+      "serial": "REDACTED",
+      "rota": false,
+      "tran": "nvme",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null,
+      "children": [
+        {
+          "name": "nvme0n1p1",
+          "path": "/dev/nvme0n1p1",
+          "type": "part",
+          "size": 1023410176,
+          "model": null,
+          "serial": null,
+          "rota": false,
+          "tran": "nvme",
+          "fstype": "vfat",
+          "mountpoints": [
+            "/boot/efi"
+          ],
+          "pkname": "nvme0n1"
+        },
+        {
+          "name": "nvme0n1p2",
+          "path": "/dev/nvme0n1p2",
+          "type": "part",
+          "size": 236136169472,
+          "model": null,
+          "serial": null,
+          "rota": false,
+          "tran": "nvme",
+          "fstype": "ext4",
+          "mountpoints": [
+            "/"
+          ],
+          "pkname": "nvme0n1"
+        },
+        {
+          "name": "nvme0n1p3",
+          "path": "/dev/nvme0n1p3",
+          "type": "part",
+          "size": 12898533376,
+          "model": null,
+          "serial": null,
+          "rota": false,
+          "tran": "nvme",
+          "fstype": "swap",
+          "mountpoints": [
+            "[SWAP]"
+          ],
+          "pkname": "nvme0n1"
+        }
+      ]
+    }
+  ]
+}

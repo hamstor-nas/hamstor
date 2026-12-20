@@ -1,0 +1,19 @@
+{"blockdevices": [
+ {"name":"sda","path":"/dev/sda","type":"disk","size":8589934592,"model":"FAKE SYSTEM","serial":"FAKE-0100","rota":false,"tran":"sata","fstype":null,"mountpoints":[null],"pkname":null,"pttype":"dos","ro":false,"children":[
+  {"name":"sda1","path":"/dev/sda1","type":"part","size":8588886016,"fstype":"ext4","mountpoints":["/"],"pkname":"sda","pttype":"dos","ro":false}]},
+ {"name":"sdb","path":"/dev/sdb","type":"disk","size":4000787030016,"model":"FAKE CLEAN","serial":"FAKE-0101","rota":true,"tran":"sata","fstype":null,"mountpoints":[null],"pkname":null,"pttype":null,"ro":false},
+ {"name":"sdc","path":"/dev/sdc","type":"disk","size":4000787030016,"model":"FAKE OLD LABEL","serial":"FAKE-0102","rota":true,"tran":"sata","fstype":"zfs_member","mountpoints":[null],"pkname":null,"pttype":null,"ro":false},
+ {"name":"sdd","path":"/dev/sdd","type":"disk","size":4000787030016,"model":"FAKE POOL DISK","serial":"FAKE-0103","rota":true,"tran":"sata","fstype":null,"mountpoints":[null],"pkname":null,"pttype":"gpt","ro":false,"children":[
+  {"name":"sdd1","path":"/dev/sdd1","type":"part","size":4000776716288,"fstype":"zfs_member","mountpoints":[null],"pkname":"sdd","pttype":"gpt","ro":false},
+  {"name":"sdd9","path":"/dev/sdd9","type":"part","size":8388608,"fstype":null,"mountpoints":[null],"pkname":"sdd","pttype":"gpt","ro":false}]},
+ {"name":"sde","path":"/dev/sde","type":"disk","size":4000787030016,"model":"FAKE NO ID","serial":null,"rota":true,"tran":"sata","fstype":null,"mountpoints":[null],"pkname":null,"pttype":null,"ro":false},
+ {"name":"sdf","path":"/dev/sdf","type":"disk","size":4000787030016,"model":"FAKE PARTITIONS","serial":"FAKE-0105","rota":true,"tran":"sata","fstype":null,"mountpoints":[null],"pkname":null,"pttype":"gpt","ro":false,"children":[
+  {"name":"sdf1","path":"/dev/sdf1","type":"part","size":1073741824,"fstype":null,"mountpoints":[null],"pkname":"sdf","pttype":"gpt","ro":false}]},
+ {"name":"sdg","path":"/dev/sdg","type":"disk","size":4000787030016,"model":"FAKE WHOLE-DISK EXT4","serial":"FAKE-0106","rota":true,"tran":"sata","fstype":"ext4","mountpoints":[],"pkname":null,"pttype":null,"ro":false},
+ {"name":"sdh","path":"/dev/sdh","type":"disk","size":4000787030016,"model":"FAKE EMPTY GPT","serial":"FAKE-0107","rota":true,"tran":"sata","fstype":null,"mountpoints":[null],"pkname":null,"pttype":"gpt","ro":false},
+ {"name":"sdi","path":"/dev/sdi","type":"disk","size":0,"model":"FAKE CARD READER","serial":"FAKE-0108","rota":true,"tran":"usb","fstype":null,"mountpoints":[null],"pkname":null,"pttype":null,"ro":false},
+ {"name":"sdj","path":"/dev/sdj","type":"disk","size":4000787030016,"model":"FAKE LUKS","serial":"FAKE-0109","rota":true,"tran":"sata","fstype":"crypto_LUKS","mountpoints":[null],"pkname":null,"pttype":null,"ro":false},
+ {"name":"sdk","path":"/dev/sdk","type":"disk","size":4000787030016,"model":"FAKE WRITE-PROTECTED","serial":"FAKE-0110","rota":true,"tran":"sata","fstype":null,"mountpoints":[null],"pkname":null,"pttype":null,"ro":true},
+ {"name":"sdl","path":"/dev/sdl","type":"disk","size":4000787030016,"model":"FAKE MULTIPATH","serial":"FAKE-0111","rota":true,"tran":"sas","fstype":null,"mountpoints":[null],"pkname":null,"pttype":null,"ro":false,"children":[
+  {"name":"mpatha","path":"/dev/mapper/mpatha","type":"mpath","size":4000787030016,"fstype":null,"mountpoints":[null],"pkname":"sdl","pttype":null,"ro":false}]}
+]}

@@ -1,0 +1,174 @@
+{
+  "blockdevices": [
+    {
+      "name": "sda",
+      "path": "/dev/sda",
+      "type": "disk",
+      "size": 480103981056,
+      "model": "KINGSTON SEDC500R480G",
+      "serial": "REDACTED",
+      "rota": false,
+      "tran": "sata",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null
+    },
+    {
+      "name": "sdb",
+      "path": "/dev/sdb",
+      "type": "disk",
+      "size": 480103981056,
+      "model": "KINGSTON SEDC500R480G",
+      "serial": "REDACTED",
+      "rota": false,
+      "tran": "sata",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null
+    },
+    {
+      "name": "sdc",
+      "path": "/dev/sdc",
+      "type": "disk",
+      "size": 1000170586112,
+      "model": "WDC WD10SMZW-11Y0TS0",
+      "serial": "REDACTED",
+      "rota": true,
+      "tran": "usb",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null,
+      "children": [
+        {
+          "name": "sdc1",
+          "path": "/dev/sdc1",
+          "type": "part",
+          "size": 1000168488960,
+          "model": null,
+          "serial": null,
+          "rota": true,
+          "tran": null,
+          "fstype": "ntfs",
+          "mountpoints": [],
+          "pkname": "sdc"
+        }
+      ]
+    },
+    {
+      "name": "sdd",
+      "path": "/dev/sdd",
+      "type": "disk",
+      "size": 2000365289472,
+      "model": "WDC WD20NMVW-11AV3S2",
+      "serial": "REDACTED",
+      "rota": true,
+      "tran": "usb",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null,
+      "children": [
+        {
+          "name": "sdd1",
+          "path": "/dev/sdd1",
+          "type": "part",
+          "size": 2000364240896,
+          "model": null,
+          "serial": null,
+          "rota": true,
+          "tran": null,
+          "fstype": "ntfs",
+          "mountpoints": [],
+          "pkname": "sdd"
+        }
+      ]
+    },
+    {
+      "name": "sde",
+      "path": "/dev/sde",
+      "type": "disk",
+      "size": 1000204886016,
+      "model": "PSSD T7",
+      "serial": "REDACTED",
+      "rota": false,
+      "tran": "usb",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null,
+      "children": [
+        {
+          "name": "sde1",
+          "path": "/dev/sde1",
+          "type": "part",
+          "size": 1000202043392,
+          "model": null,
+          "serial": null,
+          "rota": false,
+          "tran": null,
+          "fstype": "exfat",
+          "mountpoints": [],
+          "pkname": "sde"
+        }
+      ]
+    },
+    {
+      "name": "nvme0n1",
+      "path": "/dev/nvme0n1",
+      "type": "disk",
+      "size": 250059350016,
+      "model": "Samsung SSD 970 EVO Plus 250GB",
+      "serial": "REDACTED",
+      "rota": false,
+      "tran": "nvme",
+      "fstype": null,
+      "mountpoints": [],
+      "pkname": null,
+      "children": [
+        {
+          "name": "nvme0n1p1",
+          "path": "/dev/nvme0n1p1",
+          "type": "part",
+          "size": 1023410176,
+          "model": null,
+          "serial": null,
+          "rota": false,
+          "tran": "nvme",
+          "fstype": "vfat",
+          "mountpoints": [
+            "/boot/efi"
+          ],
+          "pkname": "nvme0n1"
+        },
+        {
+          "name": "nvme0n1p2",
+          "path": "/dev/nvme0n1p2",
+          "type": "part",
+          "size": 236136169472,
+          "model": null,
+          "serial": null,
+          "rota": false,
+          "tran": "nvme",
+          "fstype": "ext4",
+          "mountpoints": [
+            "/"
+          ],
+          "pkname": "nvme0n1"
+        },
+        {
+          "name": "nvme0n1p3",
+          "path": "/dev/nvme0n1p3",
+          "type": "part",
+          "size": 12898533376,
+          "model": null,
+          "serial": null,
+          "rota": false,
+          "tran": "nvme",
+          "fstype": "swap",
+          "mountpoints": [
+            "[SWAP]"
+          ],
+          "pkname": "nvme0n1"
+        }
+      ]
+    }
+  ]
+}

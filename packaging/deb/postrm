@@ -1,0 +1,32 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# postrm of the hamstor package.
+#   remove: /etc/hamstor and /var/lib/hamstor are kept.
+#   purge:  /etc/hamstor (config.json, TLS certificate and key) and
+#           /var/lib/hamstor (secret key, settings, snapshot policies,
+#           account list, notification state) are deleted. The group
+#           hamstor-admin, all users and /etc/samba/hamstor.conf and the
+#           NFS files stay untouched.
+set -e
+
+case "$1" in
+remove)
+	if [ -d /run/systemd/system ]; then
+		systemctl --system daemon-reload >/dev/null || true
+	fi
+	;;
+purge)
+	rm -rf /etc/hamstor /var/lib/hamstor
+	if [ -d /run/systemd/system ]; then
+		systemctl --system daemon-reload >/dev/null || true
+	fi
+	;;
+upgrade | failed-upgrade | abort-install | abort-upgrade | disappear) ;;
+*)
+	echo "postrm called with unknown argument '$1'" >&2
+	exit 1
+	;;
+esac
+
+exit 0

@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# PAM configuration for the hamstor web UI. Installed as /etc/pam.d/hamstor.
+# hamstor runs pam_authenticate and pam_acct_mgmt only (no sessions,
+# no password changes). Access is further limited to members of the admin
+# group configured in config.json (auth.admin_group).
+
+@include common-auth
+@include common-account

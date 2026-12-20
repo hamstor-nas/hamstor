@@ -1,0 +1,147 @@
+{
+   "blockdevices": [
+      {
+         "name": "sda",
+         "path": "/dev/sda",
+         "type": "disk",
+         "size": 256087425024,
+         "model": "Extreme Pro",
+         "serial": "REDACTED",
+         "rota": true,
+         "tran": "usb",
+         "fstype": null,
+         "mountpoints": [],
+         "pkname": null,
+         "children": [
+            {
+               "name": "sda1",
+               "path": "/dev/sda1",
+               "type": "part",
+               "size": 256052822016,
+               "model": null,
+               "serial": null,
+               "rota": true,
+               "tran": null,
+               "fstype": "exfat",
+               "mountpoints": [
+                   "/media/user/Ventoy"
+               ],
+               "pkname": "sda"
+            },{
+               "name": "sda2",
+               "path": "/dev/sda2",
+               "type": "part",
+               "size": 33554432,
+               "model": null,
+               "serial": null,
+               "rota": true,
+               "tran": null,
+               "fstype": "vfat",
+               "mountpoints": [],
+               "pkname": "sda"
+            }
+         ]
+      },{
+         "name": "nvme0n1",
+         "path": "/dev/nvme0n1",
+         "type": "disk",
+         "size": 1024209543168,
+         "model": "SAMSUNG MZVLB1T0HBLR-00000",
+         "serial": "REDACTED",
+         "rota": false,
+         "tran": "nvme",
+         "fstype": null,
+         "mountpoints": [],
+         "pkname": null,
+         "children": [
+            {
+               "name": "nvme0n1p1",
+               "path": "/dev/nvme0n1p1",
+               "type": "part",
+               "size": 299892736,
+               "model": null,
+               "serial": null,
+               "rota": false,
+               "tran": "nvme",
+               "fstype": "vfat",
+               "mountpoints": [
+                   "/boot/efi"
+               ],
+               "pkname": "nvme0n1"
+            },{
+               "name": "nvme0n1p2",
+               "path": "/dev/nvme0n1p2",
+               "type": "part",
+               "size": 1024458752,
+               "model": null,
+               "serial": null,
+               "rota": false,
+               "tran": "nvme",
+               "fstype": "ext4",
+               "mountpoints": [
+                   "/boot"
+               ],
+               "pkname": "nvme0n1"
+            },{
+               "name": "nvme0n1p3",
+               "path": "/dev/nvme0n1p3",
+               "type": "part",
+               "size": 1022881526272,
+               "model": null,
+               "serial": null,
+               "rota": false,
+               "tran": "nvme",
+               "fstype": "crypto_LUKS",
+               "mountpoints": [],
+               "pkname": "nvme0n1",
+               "children": [
+                  {
+                     "name": "lvmlmde",
+                     "path": "/dev/mapper/lvmlmde",
+                     "type": "crypt",
+                     "size": 1022864749056,
+                     "model": null,
+                     "serial": null,
+                     "rota": false,
+                     "tran": null,
+                     "fstype": "LVM2_member",
+                     "mountpoints": [],
+                     "pkname": "nvme0n1p3",
+                     "children": [
+                        {
+                           "name": "lvmlmde-root",
+                           "path": "/dev/mapper/lvmlmde-root",
+                           "type": "lvm",
+                           "size": 1014614720512,
+                           "model": null,
+                           "serial": null,
+                           "rota": false,
+                           "tran": null,
+                           "fstype": "ext4",
+                           "mountpoints": [
+                               "/"
+                           ],
+                           "pkname": "dm-0"
+                        },{
+                           "name": "lvmlmde-swap",
+                           "path": "/dev/mapper/lvmlmde-swap",
+                           "type": "lvm",
+                           "size": 7172259840,
+                           "model": null,
+                           "serial": null,
+                           "rota": false,
+                           "tran": null,
+                           "fstype": "swap",
+                           "mountpoints": [
+                               "[SWAP]"
+                           ],
+                           "pkname": "dm-0"
+                        }
+                     ]
+                  }
+               ]
+            }
+         ]
+      }
+   ]
+}

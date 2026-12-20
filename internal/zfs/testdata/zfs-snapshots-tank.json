@@ -1,0 +1,234 @@
+{
+ "output_version": {
+  "command": "zfs list",
+  "vers_major": 0,
+  "vers_minor": 1
+ },
+ "datasets": {
+  "tank/docs@s1": {
+   "name": "tank/docs@s1",
+   "type": "SNAPSHOT",
+   "pool": "tank",
+   "createtxg": "215",
+   "dataset": "tank/docs",
+   "snapshot_name": "s1",
+   "properties": {
+    "used": {
+     "value": "0",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "referenced": {
+     "value": "98304",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "creation": {
+     "value": "1797160681",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "userrefs": {
+     "value": "0",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "clones": {
+     "value": "-",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    }
+   }
+  },
+  "tank/media@a-newest": {
+   "name": "tank/media@a-newest",
+   "type": "SNAPSHOT",
+   "pool": "tank",
+   "createtxg": "420",
+   "dataset": "tank/media",
+   "snapshot_name": "a-newest",
+   "properties": {
+    "used": {
+     "value": "0",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "referenced": {
+     "value": "50000000",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "creation": {
+     "value": "1797160000",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "userrefs": {
+     "value": "0",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "clones": {
+     "value": "-",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    }
+   }
+  },
+  "tank/media@held": {
+   "name": "tank/media@held",
+   "type": "SNAPSHOT",
+   "pool": "tank",
+   "createtxg": "400",
+   "dataset": "tank/media",
+   "snapshot_name": "held",
+   "properties": {
+    "used": {
+     "value": "4096",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "referenced": {
+     "value": "50000000",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "creation": {
+     "value": "1797162000",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "userrefs": {
+     "value": "2",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "clones": {
+     "value": "-",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    }
+   }
+  },
+  "tank/media@z-oldest": {
+   "name": "tank/media@z-oldest",
+   "type": "SNAPSHOT",
+   "pool": "tank",
+   "createtxg": "300",
+   "dataset": "tank/media",
+   "snapshot_name": "z-oldest",
+   "properties": {
+    "used": {
+     "value": "8192",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "referenced": {
+     "value": "40000000",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "creation": {
+     "value": "1797161000",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "userrefs": {
+     "value": "0",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "clones": {
+     "value": "tank/clone1,tank/clone2",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    }
+   }
+  },
+  "tank/media@both": {
+   "name": "tank/media@both",
+   "type": "SNAPSHOT",
+   "pool": "tank",
+   "createtxg": "350",
+   "dataset": "tank/media",
+   "snapshot_name": "both",
+   "properties": {
+    "used": {
+     "value": "8192",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "referenced": {
+     "value": "40000000",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "creation": {
+     "value": "1797161500",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "userrefs": {
+     "value": "1",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    },
+    "clones": {
+     "value": "tank/clone3",
+     "source": {
+      "type": "NONE",
+      "data": "-"
+     }
+    }
+   }
+  }
+ }
+}

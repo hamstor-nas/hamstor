@@ -1,0 +1,1 @@
+{"output_version":{"command":"zfs list","vers_major":0,"vers_minor":1},"datasets":{"tank/a/b@one":{"name":"tank/a/b@one","type":"SNAPSHOT","pool":"tank","createtxg":"25","dataset":"tank/a/b","snapshot_name":"one","properties":{}},"tank/a/b@two":{"name":"tank/a/b@two","type":"SNAPSHOT","pool":"tank","createtxg":"26","dataset":"tank/a/b","snapshot_name":"two","properties":{}}}}

@@ -1,0 +1,114 @@
+{
+  "json_format_version": [
+    1,
+    0
+  ],
+  "smartctl": {
+    "version": [
+      7,
+      4
+    ],
+    "pre_release": false,
+    "svn_revision": "5530",
+    "platform_info": "x86_64-linux-6.12.118+deb13-amd64",
+    "build_info": "(local build)",
+    "argv": [
+      "REDACTED"
+    ],
+    "exit_status": 0
+  },
+  "local_time": {
+    "time_t": 1797077147,
+    "asctime": "Sat Dec 12 13:05:47 2026 CET"
+  },
+  "device": {
+    "name": "/dev/sde",
+    "info_name": "/dev/sde [USB NVMe ASMedia]",
+    "type": "sntasmedia",
+    "protocol": "NVMe"
+  },
+  "model_name": "Samsung Portable SSD T7",
+  "serial_number": "REDACTED",
+  "firmware_version": "FXG42P2Q",
+  "nvme_pci_vendor": {
+    "id": 5197,
+    "subsystem_id": 5197
+  },
+  "nvme_ieee_oui_identifier": 9528,
+  "nvme_total_capacity": 1000204886016,
+  "nvme_unallocated_capacity": 0,
+  "nvme_controller_id": 5,
+  "nvme_version": {
+    "string": "1.3",
+    "value": 66304
+  },
+  "nvme_number_of_namespaces": 1,
+  "nvme_namespaces": [
+    {
+      "id": 1,
+      "size": {
+        "blocks": 1953525168,
+        "bytes": 1000204886016
+      },
+      "capacity": {
+        "blocks": 1953525168,
+        "bytes": 1000204886016
+      },
+      "utilization": {
+        "blocks": 475110960,
+        "bytes": 243256811520
+      },
+      "formatted_lba_size": 512
+    }
+  ],
+  "user_capacity": {
+    "blocks": 1953525168,
+    "bytes": 1000204886016
+  },
+  "logical_block_size": 512,
+  "smart_support": {
+    "available": true,
+    "enabled": true
+  },
+  "smart_status": {
+    "passed": true,
+    "nvme": {
+      "value": 0
+    }
+  },
+  "nvme_smart_health_information_log": {
+    "critical_warning": 0,
+    "temperature": 23,
+    "available_spare": 100,
+    "available_spare_threshold": 10,
+    "percentage_used": 0,
+    "data_units_read": 4202413,
+    "data_units_written": 6811173,
+    "host_reads": 28574708,
+    "host_writes": 40356311,
+    "controller_busy_time": 168,
+    "power_cycles": 101,
+    "power_on_hours": 81,
+    "unsafe_shutdowns": 72,
+    "media_errors": 0,
+    "num_err_log_entries": 162,
+    "warning_temp_time": 0,
+    "critical_comp_time": 0,
+    "temperature_sensors": [
+      23,
+      25
+    ]
+  },
+  "temperature": {
+    "current": 23
+  },
+  "power_cycle_count": 101,
+  "power_on_time": {
+    "hours": 81
+  },
+  "nvme_error_information_log": {
+    "size": 64,
+    "read": 16,
+    "unread": 0
+  }
+}

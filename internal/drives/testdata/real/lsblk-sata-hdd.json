@@ -1,0 +1,86 @@
+{
+   "blockdevices": [
+      {
+         "name": "sda",
+         "model": "WDC WD10JFCX-68N6GN0",
+         "size": 1000204886016,
+         "rota": true,
+         "tran": "sata",
+         "phy-sec": 4096,
+         "log-sec": 512,
+         "type": "disk",
+         "children": [
+            {
+               "name": "sda1",
+               "model": null,
+               "size": 1000203820544,
+               "rota": true,
+               "tran": null,
+               "phy-sec": 4096,
+               "log-sec": 512,
+               "type": "part"
+            }
+         ]
+      },{
+         "name": "sdb",
+         "model": "WDC WD10JFCX-68N6GN0",
+         "size": 1000204886016,
+         "rota": true,
+         "tran": "sata",
+         "phy-sec": 4096,
+         "log-sec": 512,
+         "type": "disk",
+         "children": [
+            {
+               "name": "sdb1",
+               "model": null,
+               "size": 1000203820544,
+               "rota": true,
+               "tran": null,
+               "phy-sec": 4096,
+               "log-sec": 512,
+               "type": "part"
+            }
+         ]
+      },{
+         "name": "sdc",
+         "model": "TS480GMTS420S",
+         "size": 480103981056,
+         "rota": false,
+         "tran": "sata",
+         "phy-sec": 512,
+         "log-sec": 512,
+         "type": "disk",
+         "children": [
+            {
+               "name": "sdc1",
+               "model": null,
+               "size": 463015510016,
+               "rota": false,
+               "tran": null,
+               "phy-sec": 512,
+               "log-sec": 512,
+               "type": "part"
+            },{
+               "name": "sdc2",
+               "model": null,
+               "size": 1024,
+               "rota": false,
+               "tran": null,
+               "phy-sec": 512,
+               "log-sec": 512,
+               "type": "part"
+            },{
+               "name": "sdc5",
+               "model": null,
+               "size": 17085497344,
+               "rota": false,
+               "tran": null,
+               "phy-sec": 512,
+               "log-sec": 512,
+               "type": "part"
+            }
+         ]
+      }
+   ]
+}

@@ -1,0 +1,9 @@
+{
+   "filesystems": [
+      {
+         "target": "/boot",
+         "source": "bpool/BOOT/debian",
+         "fstype": "zfs"
+      }
+   ]
+}

@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Lintian overrides of hamstor. Each one is a decision; see docs/RELEASING.md,
+# section "Lintian", in the source repository.
+#
+# INSTALL.md is the operating guide (paths, service, ports, removal), not
+# build instructions; the systemd unit and postinst point to it.
+hamstor: package-contains-upstream-installation-documentation [usr/share/doc/hamstor/INSTALL.md]
+# The program is started by systemd, not by users: it lives in
+# /usr/lib/hamstor without a link into PATH (Debian Policy 9.1.1 and the FHS
+# allow internal programs in /usr/lib/<package>).
+hamstor: executable-in-usr-lib [usr/lib/hamstor/hamstor]

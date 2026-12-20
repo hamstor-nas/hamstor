@@ -1,0 +1,93 @@
+{
+  "json_format_version": [
+    1,
+    0
+  ],
+  "smartctl": {
+    "version": [
+      7,
+      4
+    ],
+    "pre_release": false,
+    "svn_revision": "5530",
+    "platform_info": "x86_64-linux-6.12.0-amd64",
+    "build_info": "(local build)",
+    "argv": [
+      "smartctl",
+      "-a",
+      "-j",
+      "-n",
+      "standby",
+      "-d",
+      "nvme",
+      "/dev/nvme1"
+    ],
+    "exit_status": 8
+  },
+  "device": {
+    "name": "/dev/nvme1",
+    "info_name": "/dev/nvme1",
+    "type": "nvme",
+    "protocol": "NVMe"
+  },
+  "model_name": "FAKE NVMe SSD 2TB",
+  "serial_number": "FAKE-0003",
+  "firmware_version": "1.0",
+  "nvme_total_capacity": 2000398934016,
+  "user_capacity": {
+    "blocks": 3907029168,
+    "bytes": 2000398934016
+  },
+  "smart_support": {
+    "available": true,
+    "enabled": true
+  },
+  "smart_status": {
+    "passed": false,
+    "nvme": {
+      "value": 1
+    }
+  },
+  "nvme_smart_health_information_log": {
+    "critical_warning": 1,
+    "temperature": 72,
+    "available_spare": 5,
+    "available_spare_threshold": 10,
+    "percentage_used": 93,
+    "data_units_read": 1000,
+    "data_units_written": 2000,
+    "power_cycles": 10,
+    "power_on_hours": 20000,
+    "unsafe_shutdowns": 3,
+    "media_errors": 4,
+    "num_err_log_entries": 12
+  },
+  "temperature": {
+    "current": 72,
+    "op_limit_max": 75,
+    "critical_limit_max": 85
+  },
+  "power_cycle_count": 10,
+  "power_on_time": {
+    "hours": 20000
+  },
+  "nvme_self_test_log": {
+    "current_self_test_operation": {
+      "value": 0,
+      "string": "No self-test in progress"
+    },
+    "table": [
+      {
+        "self_test_code": {
+          "value": 1,
+          "string": "Short"
+        },
+        "self_test_result": {
+          "value": 0,
+          "string": "Completed without error"
+        },
+        "power_on_hours": 19990
+      }
+    ]
+  }
+}

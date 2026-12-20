@@ -1,0 +1,236 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+
+/* Palette from docs/REQUIREMENTS.md (UI requirements, Colors). */
+:root {
+  --green: #1f7a4d;
+  --teal: #14a39a;
+  --mint: #e3f4ea;
+  --deep-green: #0f3d2e;
+
+  --status-good: #2fa84f;
+  --status-warning: #e0a100;
+  --status-critical: #d64545;
+  --status-unknown: #8a9490;
+
+  /* Light scheme (default) */
+  --bg: #f6f8f7;
+  --text: #1b2420;
+  --surface: #ffffff;
+  --border: #cfe3d7;
+  --muted: #56635d;
+  --accent: var(--teal);
+  --brand-text: var(--green);
+  --topbar-bg: var(--green);
+  --topbar-text: #ffffff;
+  --button-bg: var(--green);
+  --button-text: #ffffff;
+  --track: #e2e9e5;
+  --hover: #eef5f1;
+  --selected-bg: var(--mint);
+  --selected-text: var(--deep-green);
+  --status-critical-text: #b3261e;
+
+  color-scheme: light;
+}
+
+/*
+ * Dark scheme: follows the browser / operating system setting unless the
+ * user picked "light", or is forced by picking "dark" (html[data-theme]).
+ * The token block is repeated because CSS cannot share it between the two
+ * selectors.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #101714;
+    --text: #e6ede9;
+    --surface: #16201b;
+    --border: #24423a;
+    --muted: #9aa8a1;
+    --brand-text: var(--mint);
+    --topbar-bg: var(--deep-green);
+    --topbar-text: var(--mint);
+    --button-bg: var(--teal);
+    --button-text: #0b1210;
+    --track: #24423a;
+    --hover: #1c2a24;
+    --selected-bg: var(--deep-green);
+    --selected-text: var(--mint);
+    --status-critical-text: #f07575;
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #101714;
+  --text: #e6ede9;
+  --surface: #16201b;
+  --border: #24423a;
+  --muted: #9aa8a1;
+  --brand-text: var(--mint);
+  --topbar-bg: var(--deep-green);
+  --topbar-text: var(--mint);
+  --button-bg: var(--teal);
+  --button-text: #0b1210;
+  --track: #24423a;
+  --hover: #1c2a24;
+  --selected-bg: var(--deep-green);
+  --selected-text: var(--mint);
+  --status-critical-text: #f07575;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  line-height: 1.5;
+}
+
+a {
+  color: var(--accent);
+}
+
+.card {
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+select,
+button {
+  font: inherit;
+  border-radius: 6px;
+}
+
+select {
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+button {
+  cursor: pointer;
+}
+
+button.primary {
+  padding: 0.55rem 1rem;
+  border: none;
+  background: var(--button-bg);
+  color: var(--button-text);
+  font-weight: 600;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+input {
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.6rem;
+}
+
+/* Tables (lists): horizontal scrolling on small screens. */
+.table-wrap {
+  position: relative; /* keeps visually hidden texts inside the scroll area */
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+th.numeric,
+td.numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Marks the pool that holds the operating system. */
+.root-badge {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--green);
+  border-radius: 999px;
+  color: var(--brand-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Drive behind a USB bridge (S.M.A.R.T. data may be unreliable). */
+.usb-badge {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--status-warning);
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Last good data of a failed poll: greyed out, with a "stale since" label. */
+.stale {
+  opacity: 0.55;
+  filter: grayscale(1);
+}

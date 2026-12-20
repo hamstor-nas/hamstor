@@ -1,0 +1,45 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# systemd unit of hamstor, installed as /usr/lib/systemd/system/hamstor.service.
+# The hardening options below were verified with PAM login, zpool and the
+# config and state directories; see docs/INSTALL.md (section "systemd service") for the
+# options that are deliberately not set.
+
+[Unit]
+Description=hamstor - web interface for ZFS-based NAS
+Documentation=file:/usr/share/doc/hamstor/INSTALL.md
+Wants=network-online.target
+After=network-online.target zfs.target
+
+[Service]
+Type=simple
+# Runs as root: zpool, PAM (reading /etc/shadow) and later user and system
+# management need it.
+ExecStart=/usr/lib/hamstor/hamstor --config-dir /etc/hamstor --state-dir /var/lib/hamstor
+# /etc/hamstor (config.json, TLS certificate and key) and /var/lib/hamstor
+# (secret key and everything else the service writes): created before the
+# start if missing, owned by root, mode 0700. systemd also resets the mode of
+# an existing /var/lib/hamstor, but leaves an existing /etc/hamstor as the
+# admin set it; postinst sets both on every installation and upgrade. They
+# are not removed when the service stops; postrm deletes them on purge.
+# Neither option creates a mount namespace.
+ConfigurationDirectory=hamstor
+ConfigurationDirectoryMode=0700
+StateDirectory=hamstor
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=5s
+# Logs go to the journal (stdout/stderr); records carry log_type=app|audit.
+UMask=0077
+
+# No option that gives the service its own mount namespace (PrivateTmp,
+# ProtectHome, ProtectKernelModules, ProtectControlGroups, ...): datasets
+# mounted by `zpool import` must be mounted on the host, and `zpool export`
+# must see the host's mounts. See docs/INSTALL.md.
+NoNewPrivileges=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

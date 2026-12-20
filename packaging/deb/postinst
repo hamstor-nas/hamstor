@@ -1,0 +1,74 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# postinst of the hamstor package. Idempotent: safe to run again.
+set -e
+
+CONFIG_DIR=/etc/hamstor
+STATE_DIR=/var/lib/hamstor
+GROUP=hamstor-admin
+
+case "$1" in
+configure)
+	# Login group. Nobody is added automatically.
+	if ! getent group "$GROUP" >/dev/null; then
+		groupadd --system "$GROUP"
+	fi
+
+	# Configuration (config.json, TLS certificate and key) and state (secret
+	# key and everything else the service writes). The systemd unit creates
+	# them too (ConfigurationDirectory=, StateDirectory=); here they get
+	# owner and mode also on an existing directory.
+	install -d -m 0700 -o root -g root "$CONFIG_DIR" "$STATE_DIR"
+
+	# Enable on first installation. deb-systemd-helper remembers the
+	# state, so an administrator who disabled the service keeps it
+	# disabled across upgrades.
+	deb-systemd-helper unmask hamstor.service >/dev/null || true
+	if deb-systemd-helper --quiet was-enabled hamstor.service; then
+		deb-systemd-helper enable hamstor.service >/dev/null || true
+	else
+		deb-systemd-helper update-state hamstor.service >/dev/null || true
+	fi
+	# Start on installation, restart on upgrade (only if systemd runs).
+	if [ -d /run/systemd/system ]; then
+		systemctl --system daemon-reload >/dev/null || true
+		if [ -n "$2" ]; then
+			deb-systemd-invoke restart hamstor.service >/dev/null || true
+		else
+			deb-systemd-invoke start hamstor.service >/dev/null || true
+		fi
+	fi
+
+	# ZFS is optional for the package (Recommends); warn, never abort.
+	if ! command -v zpool >/dev/null 2>&1; then
+		echo "hamstor: WARNING: ZFS is not installed (zpool not found). hamstor runs, but shows 'ZFS not available'."
+		echo "hamstor:          Enable the Debian 'contrib' component and install zfsutils-linux and zfs-dkms,"
+		echo "hamstor:          see /usr/share/doc/hamstor/INSTALL.md."
+	elif [ ! -d /sys/module/zfs ]; then
+		echo "hamstor: WARNING: the ZFS kernel module is not loaded. Load it with: modprobe zfs"
+		echo "hamstor:          (if that fails, check that zfs-dkms is installed and built for this kernel)."
+	fi
+
+	# smartmontools is optional too (Recommends); warn, never abort.
+	if ! command -v smartctl >/dev/null 2>&1; then
+		echo "hamstor: WARNING: smartmontools is not installed (smartctl not found). The drives page shows no S.M.A.R.T. data."
+		echo "hamstor:          Install it with: apt install smartmontools"
+	fi
+
+	# First steps, only for a new installation: "$2" is the version that was
+	# configured before.
+	if [ -z "$2" ]; then
+		echo "hamstor: Only members of the group '$GROUP' can log in. Add a user with:"
+		echo "hamstor:     usermod -aG $GROUP <user>"
+		echo "hamstor: Then open https://<this-host>:8443 (self-signed certificate)."
+	fi
+	;;
+abort-upgrade | abort-remove | abort-deconfigure) ;;
+*)
+	echo "postinst called with unknown argument '$1'" >&2
+	exit 1
+	;;
+esac
+
+exit 0

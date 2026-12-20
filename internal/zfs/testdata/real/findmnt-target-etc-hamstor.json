@@ -1,0 +1,9 @@
+{
+   "filesystems": [
+      {
+         "target": "/",
+         "source": "/dev/sda1",
+         "fstype": "ext4"
+      }
+   ]
+}

@@ -1,0 +1,30 @@
+{
+  "json_format_version": [
+    1,
+    0
+  ],
+  "smartctl": {
+    "version": [
+      7,
+      4
+    ],
+    "pre_release": false,
+    "svn_revision": "5530",
+    "platform_info": "x86_64-linux-6.12.118+deb13-amd64",
+    "build_info": "(local build)",
+    "argv": [
+      "REDACTED"
+    ],
+    "exit_status": 2
+  },
+  "local_time": {
+    "time_t": 1797077181,
+    "asctime": "Sat Dec 12 13:06:21 2026 CET"
+  },
+  "device": {
+    "name": "/dev/sde",
+    "info_name": "/dev/sde [SAT]",
+    "type": "sat",
+    "protocol": "ATA"
+  }
+}

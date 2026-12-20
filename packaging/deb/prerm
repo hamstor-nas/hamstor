@@ -1,0 +1,24 @@
+#!/bin/sh
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# prerm of the hamstor package: stop and disable the service on removal.
+# On upgrade the service keeps running; postinst restarts it.
+set -e
+
+case "$1" in
+remove | deconfigure)
+	if [ -d /run/systemd/system ]; then
+		deb-systemd-invoke stop hamstor.service >/dev/null || true
+	fi
+	# Remove the enable symlinks. Installing the package again enables
+	# the service again.
+	deb-systemd-helper purge hamstor.service >/dev/null || true
+	;;
+upgrade | failed-upgrade) ;;
+*)
+	echo "prerm called with unknown argument '$1'" >&2
+	exit 1
+	;;
+esac
+
+exit 0

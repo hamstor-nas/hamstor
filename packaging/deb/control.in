@@ -1,0 +1,24 @@
+Package: hamstor
+Version: @VERSION@
+Architecture: amd64
+Maintainer: @MAINTAINER@
+Installed-Size: @INSTALLED_SIZE@
+Depends: libc6 (>= 2.34), libpam0g (>= 1.7.0), libpam-runtime, passwd
+Recommends: zfsutils-linux, smartmontools, ca-certificates
+Suggests: samba, nfs-kernel-server
+Section: admin
+Priority: optional
+Description: web interface for ZFS-based NAS
+ hamstor is a single binary
+ with a built-in HTTPS server and a web interface to set up and monitor
+ ZFS-based NAS systems running Debian. Login uses Linux system accounts via
+ PAM; only members of the group hamstor-admin may log in.
+ .
+ ZFS comes from the Debian "contrib" component (zfsutils-linux, zfs-dkms);
+ hamstor also starts without it and shows "ZFS not available". S.M.A.R.T.
+ data needs smartmontools (in main); without it the drives page shows a
+ notice. E-mail notifications over TLS need ca-certificates (in main).
+ Network shares need samba for SMB or nfs-kernel-server for NFS (both
+ in main). They are not installed with hamstor, because Debian starts
+ them at once with its own settings (NFS with NFSv3 and rpcbind). Install
+ them when you want shares: apt install samba, apt install nfs-kernel-server.

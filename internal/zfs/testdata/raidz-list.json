@@ -1,0 +1,69 @@
+{
+  "output_version": {
+    "command": "zpool list",
+    "vers_major": 0,
+    "vers_minor": 1
+  },
+  "pools": {
+    "vault": {
+      "name": "vault",
+      "type": "POOL",
+      "state": "ONLINE",
+      "pool_guid": "1234567890123456789",
+      "txg": "4122334",
+      "spa_version": "5000",
+      "zpl_version": "5",
+      "properties": {
+        "name": {
+          "value": "vault",
+          "source": {
+            "type": "NONE",
+            "data": "-"
+          }
+        },
+        "size": {
+          "value": 52776558133248,
+          "source": {
+            "type": "NONE",
+            "data": "-"
+          }
+        },
+        "allocated": {
+          "value": 21990232555520,
+          "source": {
+            "type": "NONE",
+            "data": "-"
+          }
+        },
+        "free": {
+          "value": 30786325577728,
+          "source": {
+            "type": "NONE",
+            "data": "-"
+          }
+        },
+        "fragmentation": {
+          "value": 8,
+          "source": {
+            "type": "NONE",
+            "data": "-"
+          }
+        },
+        "capacity": {
+          "value": 42,
+          "source": {
+            "type": "NONE",
+            "data": "-"
+          }
+        },
+        "health": {
+          "value": "ONLINE",
+          "source": {
+            "type": "NONE",
+            "data": "-"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# NFS exports of hamstor. Do not edit: use the page "Shares".
+# hamstor-version: 1
+
+# hamstor-export: {"dataset":"tank/backup","path":"/tank/backup","clients":[{"address":"fd00:1234::/64","write":true}]}
+/tank/backup fd00:1234::/64(rw,sync,secure,root_squash,no_all_squash,no_subtree_check,sec=sys,crossmnt)
+
+# hamstor-export: {"dataset":"tank/media","path":"/tank/media","clients":[{"address":"192.168.1.0/24","write":false},{"address":"192.168.2.20","write":true}]}
+/tank/media 192.168.1.0/24(ro,sync,secure,root_squash,no_all_squash,no_subtree_check,sec=sys,crossmnt) 192.168.2.20(rw,sync,secure,root_squash,no_all_squash,no_subtree_check,sec=sys,crossmnt)
