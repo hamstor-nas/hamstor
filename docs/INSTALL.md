@@ -206,7 +206,7 @@ For example: `tar -C / -czf hamstor-backup.tar.gz etc/hamstor var/lib/hamstor`. 
 
 What hamstor manages but does not keep in these directories is backed up with the system: users and groups (`/etc/passwd`, `/etc/group`), the Samba files (`/etc/samba/hamstor.conf`, the Samba password database under `/var/lib/samba`), the NFS files (`/etc/nfs.conf.d/hamstor.conf`, `/etc/exports.d/hamstor.exports`) and the ZFS pools themselves.
 
-## Remove
+## Uninstalling
 
 ```sh
 apt remove hamstor    # remove the program; keep configuration and state
@@ -222,8 +222,68 @@ apt purge hamstor     # remove the program, the configuration and the state
 | `/etc/pam.d/hamstor` | kept (conffile) | deleted |
 | Group `hamstor-admin`, users and their memberships | untouched | untouched |
 | Users and groups created on the page "Users" | untouched | untouched, but hamstor no longer knows them (see [`USERS.md`](USERS.md#how-hamstor-recognizes-its-users)) |
-| ZFS pools | untouched | untouched |
+| Shares, exports, snapshots, datasets and pools | untouched | untouched |
 
 After `remove`, installing the package again reuses the kept configuration, certificate and state, and the service is enabled again. If the service was disabled on purpose, upgrades keep it disabled.
 
-`purge` does not touch what the share pages wrote (`/etc/samba/hamstor.conf`, the line in `smb.conf`, the NFS files); see [SHARES.md](SHARES.md) and [NFS.md](NFS.md). Delete the group yourself if you no longer need it: `groupdel hamstor-admin`.
+After `purge`, the snapshot policies, the mail settings with the encrypted password, `secret.key`, the account list and the TLS certificate and key are gone. Back them up first if you may want them again (see [Backup](#backup)).
+
+### What stays after a purge
+
+`apt purge` never deletes shares, exports, users, groups or snapshots, and never touches datasets or pools; it prints a reminder of this. **Shares and exports keep serving data** while hamstor is removed and afterwards, until you remove them as below. Remove only what you no longer need, as root, in this order.
+
+The account list is deleted by the purge. To know later which groups hamstor created, note them before you purge: `cat /var/lib/hamstor/accounts.json`.
+
+**Samba shares** (see [SHARES.md](SHARES.md)): remove the line `include = /etc/samba/hamstor.conf` from `[global]` in `/etc/samba/smb.conf`, then the file of hamstor, and restart Samba:
+
+```sh
+rm /etc/samba/hamstor.conf
+systemctl restart smbd
+```
+
+Without that file, Samba's own settings apply again, so the home shares of Debian's `smb.conf` are available again for users with a Samba password. The copies `/etc/samba/smb.conf.hamstor-<UTC time>`, made before the line was added, can be deleted.
+
+**NFS exports** (see [NFS.md](NFS.md)): remove both files of hamstor, then apply the exports and restart the server:
+
+```sh
+rm /etc/exports.d/hamstor.exports /etc/nfs.conf.d/hamstor.conf
+exportfs -ra
+systemctl restart nfs-server.service
+```
+
+The restart is needed because only it changes the versions: without `hamstor.conf`, Debian's defaults apply again (NFSv3 and UDP turned on). Copies named `<file>.hamstor-<UTC time>` next to the files can be deleted. The setup masked rpcbind and rpc.statd; they stay masked. Unmask them only if you want NFSv3 again or something else needs them:
+
+```sh
+systemctl unmask rpcbind.socket rpcbind.service rpc-statd.service
+systemctl start rpcbind.socket rpc-statd.service
+```
+
+**Users** (see [USERS.md](USERS.md)): users from hamstor carry the mark `hamstor=<16 characters>` at the end of the comment field. This lists their names and numbers only:
+
+```sh
+getent passwd | awk -F: '$5 ~ /hamstor=[0-9a-f]+$/ { print $1, $3 }'
+```
+
+For each user you no longer need, remove its Samba entry first (if there is one), then the account:
+
+```sh
+smbpasswd -x <user>
+userdel <user>
+```
+
+`userdel` also removes the user's own group, unless another account uses it. Never add `-r` or `-f`. Files are not deleted: they keep belonging to the number and have no owner name any more; a user created later with the same number would own them. Give them to somebody else first, e.g. `chown -R --from=<number> <other user> <directory>`. Delete other groups of hamstor with `groupdel <group>`, and the login group with `groupdel hamstor-admin`.
+
+**Automatic snapshots** (see [ZFS.md](ZFS.md#automatic-snapshots)): their names start with `hamstor-auto-`, and they carry the ZFS property `org.hamstor:auto`. Nothing creates or deletes them any more. List them:
+
+```sh
+zfs get -H -t snapshot -s local -o name,value org.hamstor:auto | grep '@hamstor-auto-'
+```
+
+Destroy them one at a time, with the full name, and check first what would be removed:
+
+```sh
+zfs destroy -nv <dataset>@hamstor-auto-<class>-YYYYMMDD-HHMMSS
+zfs destroy <dataset>@hamstor-auto-<class>-YYYYMMDD-HHMMSS
+```
+
+Do not use `-r`, `-R` or a range with `%`: they destroy more than one snapshot. Manual snapshots, datasets and pools are never touched by hamstor.

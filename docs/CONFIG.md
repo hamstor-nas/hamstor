@@ -1,6 +1,6 @@
 # Configuration
 
-hamstor keeps its files in two directories, both owned by root with mode 0700. The service creates them and the files below when they are missing; the package creates the directories on installation and deletes them on `apt purge` (see [INSTALL.md](INSTALL.md#remove)). The system state (ZFS, users) is never stored in them; `accounts.json` only notes which accounts hamstor may change.
+hamstor keeps its files in two directories, both owned by root with mode 0700. The service creates them and the files below when they are missing; the package creates the directories on installation and deletes them on `apt purge` (see [INSTALL.md](INSTALL.md#uninstalling)). The system state (ZFS, users) is never stored in them; `accounts.json` only notes which accounts hamstor may change.
 
 **Configuration directory** `/etc/hamstor/` (flag `--config-dir`): the files an administrator may edit or replace.
 
