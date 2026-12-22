@@ -250,12 +250,11 @@ userdel <user>
 
 `userdel` also removes the user's own group, unless another account uses it. Never add `-r` or `-f`. Afterwards `getent passwd <user>` and `getent group <user>` print nothing, and `pdbedit -L` no longer lists the user. Files are not deleted: they keep belonging to the number and have no owner name any more; a user created later with the same number would own them. Give them to somebody else first, e.g. `chown -R --from=<number> <other user> <directory>`. Delete the other groups you noted with `groupdel <group>`, and the login group with `groupdel hamstor-admin`, but only if nobody needs the login group any more.
 
-**Samba shares** (see [SHARES.md](SHARES.md)): remove the line of hamstor (`include = /etc/samba/hamstor.conf`, the only line it added) from `/etc/samba/smb.conf` and check the result with `testparm`. Samba is restarted and `hamstor.conf` removed only if `testparm` succeeds; if it fails, nothing else happens: run `testparm -s` again and read its messages.
+**Samba shares** (see [SHARES.md](SHARES.md)): remove the line of hamstor (`include = /etc/samba/hamstor.conf`, the only line it added) from `/etc/samba/smb.conf` and check the result with `testparm`. Samba is restarted and `hamstor.conf` removed only if `testparm` succeeds, and the copies `smb.conf.hamstor-<UTC time>` are deleted only if the check and the restart succeeded. If the check fails, nothing else happens: run `testparm -s` again and read its messages. The copies are then the way back: hamstor made them right before it added its line, so they do not contain it, but they also lack changes made to `smb.conf` later. To use one, copy it over the file: `cp /etc/samba/smb.conf.hamstor-<UTC time> /etc/samba/smb.conf`.
 
 ```sh
 sed -i '\#^[[:space:]]*include = /etc/samba/hamstor.conf#d' /etc/samba/smb.conf
-testparm -s >/dev/null && systemctl restart smbd && rm /etc/samba/hamstor.conf
-rm -f /etc/samba/smb.conf.hamstor-*
+testparm -s >/dev/null && systemctl restart smbd && rm /etc/samba/hamstor.conf && rm -f /etc/samba/smb.conf.hamstor-*
 ```
 
 The files `smb.conf.hamstor-<UTC time>` are the copies hamstor made before it added the line. Afterwards `smbclient //<server>/<old share> -U <user>` fails with `NT_STATUS_BAD_NETWORK_NAME`.
