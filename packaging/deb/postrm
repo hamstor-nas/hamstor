@@ -21,6 +21,8 @@ purge)
 	if [ -d /run/systemd/system ]; then
 		systemctl --system daemon-reload >/dev/null || true
 	fi
+	echo "hamstor: shares, exports, users, groups and snapshots created by hamstor were NOT removed." >&2
+	echo "hamstor: See /usr/share/doc/hamstor/INSTALL.md, section 'Uninstalling'." >&2
 	;;
 upgrade | failed-upgrade | abort-install | abort-upgrade | disappear) ;;
 *)
