@@ -93,6 +93,8 @@ The same key is in [`packaging/release/hamstor-minisign.pub`](https://github.com
 
 All documentation in this repository is written in English.
 
+To report a bug or contribute a change, see [CONTRIBUTING.md](https://github.com/hamstor-nas/hamstor/blob/main/CONTRIBUTING.md).
+
 ## Development with AI assistance
 
 hamstor is developed with substantial help from AI coding assistants (Claude by Anthropic). Every change is reviewed and tested by the human maintainer, who is responsible for the project. The license (`AGPL-3.0-only`) applies unchanged.
