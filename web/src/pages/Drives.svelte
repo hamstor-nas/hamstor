@@ -182,7 +182,7 @@
                 disabled={!d.wipe.allowed}
                 onclick={() => {
                   wiped = '';
-                  void wipeDialog?.show(d.wipe.id, d.id);
+                  void wipeDialog?.show(d.wipe.id, d.id, d.wipe.empty);
                 }}
                 aria-label={t('wipe.openFor', { device: d.id })}
                 aria-describedby={d.wipe.allowed ? undefined : `wipe-reason-${d.id}`}

@@ -644,6 +644,7 @@
   "wipe.dataLoss": "Afterwards the data on this drive can no longer be accessed normally.",
   "wipe.removes": "This will be removed:",
   "wipe.nothingFound": "No partitions or known signatures were found. The start and the end of the drive are overwritten anyway.",
+  "wipe.alreadyEmpty": "The drive looks empty already: no partition table, no signature and no pool were found. Wiping is usually not needed. The full confirmation stays, because \"empty\" only means that no known signature was found; it cannot prove that there is no data on the drive.",
   "wipe.notSecure": "This is not a secure erase: only labels, partition tables and the first and last 16 MiB are removed. Most of the data stays on the drive and can be recovered. Do not use this before giving the drive away.",
   "wipe.commands": "Commands that will run:",
   "wipe.usbConfirm": "I understand: this drive is connected via USB. I have checked that it is the right one.",

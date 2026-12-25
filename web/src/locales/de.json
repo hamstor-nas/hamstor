@@ -644,6 +644,7 @@
   "wipe.dataLoss": "Auf die Daten dieses Laufwerks lässt sich danach nicht mehr normal zugreifen.",
   "wipe.removes": "Das wird entfernt:",
   "wipe.nothingFound": "Es wurden keine Partitionen oder bekannten Signaturen gefunden. Anfang und Ende des Laufwerks werden trotzdem überschrieben.",
+  "wipe.alreadyEmpty": "Das Laufwerk sieht bereits leer aus: Es wurden keine Partitionstabelle, keine Signatur und kein Pool gefunden. Löschen ist meist nicht nötig. Die vollständige Bestätigung bleibt, weil „leer“ nur heißt, dass keine bekannte Signatur gefunden wurde; es beweist nicht, dass keine Daten auf dem Laufwerk sind.",
   "wipe.notSecure": "Das ist kein sicheres Löschen: Nur Kennungen, Partitionstabellen und die ersten und letzten 16 MiB werden entfernt. Die meisten Daten bleiben auf dem Laufwerk und lassen sich wiederherstellen. Zum Weitergeben des Laufwerks reicht das nicht.",
   "wipe.commands": "Diese Befehle werden ausgeführt:",
   "wipe.usbConfirm": "Verstanden: Dieses Laufwerk ist über USB angeschlossen. Ich habe geprüft, dass es das richtige ist.",

@@ -44,6 +44,23 @@ export interface WipePreview {
   commands: string[];
 }
 
+/**
+ * Whether the wipe can be sent: the typed kernel name and, for a USB drive,
+ * the checkbox. The same for an empty drive: "empty" comes from signatures
+ * and cannot prove that no data is on it.
+ */
+export function wipeReady(preview: WipePreview | null, typedName: string, usbConfirmed: boolean): boolean {
+  return !!preview && typedName === preview.device && (!preview.usb || usbConfirmed);
+}
+
+/**
+ * Whether the dialog says that the drive looks empty: the list says so
+ * (wipe.empty) and the preview, which also asks wipefs, found nothing either.
+ */
+export function looksEmpty(listEmpty: boolean, preview: WipePreview | null): boolean {
+  return listEmpty && !!preview && preview.found.length === 0;
+}
+
 const ownReasons = ['swap', 'in_use', 'efi_partition', 'efi_unknown', 'state_unknown', 'too_small_to_wipe'];
 
 /** Why a drive cannot be wiped. */

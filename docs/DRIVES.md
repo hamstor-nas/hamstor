@@ -176,7 +176,9 @@ The dialog shows the model, size and kernel name, what will be removed (with the
 
 ### Empty drives
 
-The Drives page shows **Empty** in the column Pool, and the drive page in the section Pool, when lsblk shows no partition table, no partition, no file system or other signature and nothing on top of the drive (such as device-mapper), and the drive is in no pool (`wipe.empty` in the API). This is the state right now, as lsblk reports it; hamstor keeps no history per drive. **Empty does not mean that old data was overwritten:** after a wipe a drive is empty, but everything between the first and last 16 MiB is still there. A drive without a medium, or while the drives or the pools cannot be read, is never shown as empty. Being empty does not change whether, or how, a drive can be wiped.
+The Drives page shows **Empty** in the column Pool, and the drive page in the section Pool, when lsblk shows no partition table, no partition, no file system or other signature and nothing on top of the drive (such as device-mapper), and the drive is in no pool (`wipe.empty` in the API). This is the state right now, as lsblk reports it; hamstor keeps no history per drive. **Empty does not mean that old data was overwritten:** after a wipe a drive is empty, but everything between the first and last 16 MiB is still there. A drive without a medium, or while the drives or the pools cannot be read, is never shown as empty.
+
+Being empty does not change whether, or how, a drive can be wiped. If the drive list shows a drive as empty and the preview of the wipe (which also asks `wipefs`) finds nothing either, the dialog says that the drive looks empty already and that wiping is usually not needed. The full confirmation stays on purpose (typed kernel name, the checkbox for USB drives, `confirm_name` in the API): "empty" only means that no known signature was found, and that cannot prove that there is no data on the drive.
 
 ### Refused drives
 

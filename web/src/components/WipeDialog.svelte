@@ -3,7 +3,7 @@
   import { tick } from 'svelte';
   import { formatBytes } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
-  import { previewWipe, runWipe, signatureText, wipeFailure, type WipePreview } from '../lib/wipe';
+  import { looksEmpty, previewWipe, runWipe, signatureText, wipeFailure, wipeReady, type WipePreview } from '../lib/wipe';
   import StatusIcon from './StatusIcon.svelte';
 
   // Preview from the server with typed confirmation. Can be opened on top of
@@ -16,6 +16,7 @@
   let dialog = $state<HTMLDialogElement | null>(null);
   let heading = $state<HTMLHeadingElement | null>(null);
   let device = $state('');
+  let listEmpty = $state(false);
   let preview = $state<WipePreview | null>(null);
   let usbConfirmed = $state(false);
   let typedName = $state('');
@@ -23,12 +24,17 @@
   let error = $state<{ text: string; detail?: string } | null>(null);
   let request = 0;
 
-  const ready = $derived(!!preview && typedName === preview.device && (!preview.usb || usbConfirmed));
+  // The confirmation is the same for an empty drive.
+  const ready = $derived(wipeReady(preview, typedName, usbConfirmed));
 
-  /** Opens the dialog for a drive: its opaque ID and its kernel name. */
-  export async function show(id: string, name: string): Promise<void> {
+  /**
+   * Opens the dialog for a drive: its opaque ID, its kernel name and whether
+   * the drive list shows it as empty (wipe.empty).
+   */
+  export async function show(id: string, name: string, empty = false): Promise<void> {
     const mine = ++request;
     device = name;
+    listEmpty = empty;
     preview = null;
     usbConfirmed = false;
     typedName = '';
@@ -71,6 +77,12 @@
         {#if preview.usb}<span class="usb-badge">{t('create.usbBadge')}</span>{/if}
       </p>
       <p><strong>{t('wipe.dataLoss')}</strong></p>
+      {#if looksEmpty(listEmpty, preview)}
+        <div class="box" role="note">
+          <StatusIcon level="unknown" />
+          <p>{t('wipe.alreadyEmpty')}</p>
+        </div>
+      {/if}
       {#if preview.found.length > 0}
         <p>{t('wipe.removes')}</p>
         <ul>

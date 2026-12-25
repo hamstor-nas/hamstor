@@ -316,6 +316,28 @@ func TestWipeEmpty(t *testing.T) {
 	if !maps.Equal(got, want) {
 		t.Errorf("%v", got)
 	}
+	// The confirmation is the same as for any other drive.
+	usb := strings.Replace(e.lsblk, `"name":"sdi","path":"/dev/sdi","type":"disk"`, `"name":"sdi","path":"/dev/sdi","type":"disk","tran":"usb"`, 1)
+	if usb == e.lsblk {
+		t.Fatal("no sdi")
+	}
+	e.lsblk = usb
+	for _, c := range []struct{ dev, body, code string }{
+		{"sdb", `{}`, zfs.CodeConfirmationRequired},
+		{"sdb", `{"confirm":true}`, zfs.CodeConfirmationRequired},
+		{"sdb", `{"confirm":true,"confirm_name":"sdc"}`, zfs.CodeConfirmationMismatch},
+		{"sdi", `{"confirm":true,"confirm_name":"sdi"}`, zfs.CodeUSBNotConfirmed},
+	} {
+		if rec := e.post(idOf(c.dev), c.body); rec.Code != http.StatusBadRequest || wipeAnswer(t, rec).Code != c.code {
+			t.Errorf("%s %s: %d %s, want %s", c.dev, c.body, rec.Code, rec.Body, c.code)
+		}
+	}
+	if w := e.writes(); len(w) != 0 {
+		t.Errorf("ran %v", w)
+	}
+	if rec := e.wipe("sdb"); rec.Code != http.StatusOK {
+		t.Errorf("with confirmation: %d %s", rec.Code, rec.Body)
+	}
 }
 
 // Refused wipes change nothing, whatever the reason, and are audited.

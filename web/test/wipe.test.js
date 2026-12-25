@@ -55,3 +55,28 @@ test('a refused wipe names the drive and the reason', () => {
   const err = new ApiError(409, 'drive_not_wipeable', undefined, 'tank', undefined, 'in_pool', 'sdf');
   assert.equal(wipeFailure(err).text, 'This drive cannot be wiped. sdf: Already in a pool (tank)');
 });
+
+test('an empty drive gets a hint, but the same confirmation', async () => {
+  const { looksEmpty, wipeReady } = await import('../src/lib/wipe');
+  const preview = (extra) => ({ id: 'x', device: 'sdb', model: '', size: 1, usb: false, found: [], commands: [], ...extra });
+  assert.equal(looksEmpty(true, preview()), true);
+  assert.equal(looksEmpty(false, preview()), false);
+  // wipefs found something that lsblk did not show: no hint.
+  assert.equal(looksEmpty(true, preview({ found: [sig('gpt')] })), false);
+  assert.equal(looksEmpty(true, null), false);
+  for (const empty of [true, false]) {
+    const p = preview({ found: empty ? [] : [sig('gpt')] });
+    assert.equal(wipeReady(p, '', false), false);
+    assert.equal(wipeReady(p, 'sda', false), false);
+    assert.equal(wipeReady(p, 'sdb', false), true);
+    const usb = { ...p, usb: true };
+    assert.equal(wipeReady(usb, 'sdb', false), false);
+    assert.equal(wipeReady(usb, 'sdb', true), true);
+  }
+  for (const locale of ['en', 'de']) {
+    i18n.locale = locale;
+    const { t } = await import('../src/lib/i18n.svelte');
+    assert.ok(complete(t('wipe.alreadyEmpty')));
+  }
+  i18n.locale = 'en';
+});
