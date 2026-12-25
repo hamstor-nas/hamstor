@@ -30,6 +30,8 @@
   let next = 0;
   let preview = $state.raw<NfsPreview | null>(null);
   let busy = $state(false);
+  // Write access outside of private networks, confirmed with its own box.
+  let publicConfirmed = $state(false);
   let error = $state<Failure | null>(null);
   let request = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -38,6 +40,7 @@
   const clients = $derived<Client[]>(rows.map((r) => ({ address: r.address.trim(), write: r.write })));
   const problems = $derived(clients.map((c) => (c.address === '' ? null : clientProblem(c.address))));
   const overlap = $derived(problems.every((p) => p === null) ? overlapping(clients) : null);
+  const publicWrite = $derived(preview?.public_write ?? []);
   const complete = $derived(dataset !== '' && clients.length > 0 && clients.every((c, i) => c.address !== '' && problems[i] === null) && !overlap);
 
   export async function show(l: NfsList, x?: Export): Promise<void> {
@@ -60,6 +63,7 @@
     clearTimeout(timer);
     preview = null;
     error = null;
+    publicConfirmed = false;
     if (!complete) return;
     timer = setTimeout(async () => {
       try {
@@ -89,7 +93,7 @@
     error = null;
     const action = old ? 'update' : 'create';
     try {
-      const res = await runExport(action, body());
+      const res = await runExport(action, { ...body(), confirm_public_write: publicWrite.length > 0 && publicConfirmed });
       dialog?.close();
       onDone(() => t(`nfs.${action}.done`, { name: res.name }), res.warning);
     } catch (err) {
@@ -152,6 +156,15 @@
       {#each preview.warnings as w (w.code)}
         <p class="small notice"><StatusIcon level="warning" /> <span>{noticeText(w)}</span></p>
       {/each}
+      {#if publicWrite.length > 0}
+        <div class="box warning">
+          <StatusIcon level="warning" />
+          <div>
+            <p>{t('nfs.publicWrite.text', { detail: publicWrite.join(', ') })}</p>
+            <label><input type="checkbox" bind:checked={publicConfirmed} disabled={busy} /> {t('nfs.publicWrite.accept')}</label>
+          </div>
+        </div>
+      {/if}
       <details>
         <summary>{t('nfs.preview')}</summary>
         <pre class="mono commands">{preview.exports}</pre>
@@ -170,7 +183,7 @@
     {/if}
     <div class="dialog-buttons">
       <button type="button" onclick={() => dialog?.close()} disabled={busy}>{t('action.cancel')}</button>
-      <button type="submit" class="primary" disabled={busy || !preview} aria-busy={busy}>
+      <button type="submit" class="primary" disabled={busy || !preview || (publicWrite.length > 0 && !publicConfirmed)} aria-busy={busy}>
         {busy ? t('action.running') : old ? t('account.save') : t('account.create.submit')}
       </button>
     </div>
@@ -236,6 +249,11 @@
     border-left: 4px solid var(--status-critical);
     border-radius: 8px;
     color: var(--status-critical-text);
+  }
+
+  .box.warning {
+    border-left-color: var(--status-warning);
+    color: var(--text);
   }
 
   .box p {

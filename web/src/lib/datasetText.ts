@@ -157,6 +157,7 @@ const shareErrors = [
   'nfs_export_failed',
   'nfs_restart_failed',
   'nfs_rollback_failed',
+  'nfs_public_write_unconfirmed',
   'nfs_not_running',
   'nfs_mask_failed',
 ];

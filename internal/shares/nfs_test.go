@@ -317,9 +317,12 @@ func TestExports(t *testing.T) {
 	body := `{"confirm":true,"dataset":"tank/media","clients":[{"address":"192.168.1.0/24"},{"address":"2001:DB8::7","write":true}]}`
 	p := e.nfsPreview("/create", body)
 	if p.Exports != "/tank/media 192.168.1.0/24(ro,sync,secure,root_squash,no_all_squash,no_subtree_check,sec=sys,crossmnt) 2001:db8::7(rw,sync,secure,root_squash,no_all_squash,no_subtree_check,sec=sys,crossmnt)" ||
-		!slices.Equal(p.Commands, []string{"/usr/sbin/exportfs -r"}) || len(p.Warnings) != 1 || p.Warnings[0] != (Problem{Code: NoticePublic, Detail: "2001:db8::7"}) {
+		!slices.Equal(p.Commands, []string{"/usr/sbin/exportfs -r"}) || len(p.Warnings) != 1 || p.Warnings[0] != (Problem{Code: NoticePublic, Detail: "2001:db8::7"}) ||
+		!slices.Equal(p.PublicWrite, []string{"2001:db8::7"}) {
 		t.Errorf("%+v", p)
 	}
+	e.nfsRefused("/create", body, CodePublicWrite)
+	body = strings.Replace(body, `{"confirm":true,`, `{"confirm":true,"confirm_public_write":true,`, 1)
 	e.nfsOK("/create", body)
 	if !strings.Contains(e.get("etab"), "/tank/media\t2001:db8::7(rw,") || !slices.Equal(e.nfsChanges(), []string{"/usr/sbin/exportfs|-r"}) {
 		t.Errorf("%s %v", e.get("etab"), e.calls)
@@ -358,6 +361,61 @@ func TestExports(t *testing.T) {
 		t.Error(e.files())
 	}
 	e.nfsRefused("/delete", `{"confirm":true,"dataset":"tank/media","confirm_name":"tank/media"}`, CodeExportNotFound)
+}
+
+// Write access for a client outside of private networks needs its own
+// confirmation, in the API and not only in the dialog.
+func TestExportPublicWrite(t *testing.T) {
+	e := newNFSEnv(t).nfsSetup()
+	for _, c := range []struct {
+		client string
+		write  bool
+		needed bool
+	}{
+		{"192.168.1.0/24", true, false},
+		{"10.1.2.3", true, false},
+		{"127.0.0.1", true, false},
+		{"169.254.0.0/16", true, false},
+		{"fd12:3456::/48", true, false},
+		{"fe80::/64", true, false},
+		{"::1", true, false},
+		{"192.0.2.7", true, true},
+		{"100.64.0.0/10", true, true},
+		{"2001:db8::/32", true, true},
+		{"2001:db8::7", true, true},
+		// Partly outside of a private network counts as outside.
+		{"172.0.0.0/11", true, true},
+		{"fc00::/6", true, true},
+		// Reading is not affected.
+		{"192.0.2.7", false, false},
+		{"2001:db8::/32", false, false},
+	} {
+		body := fmt.Sprintf(`{"confirm":true,"dataset":"tank/media","clients":[{"address":%q,"write":%t}]}`, c.client, c.write)
+		confirmed := strings.Replace(body, `{"confirm":true,`, `{"confirm":true,"confirm_public_write":true,`, 1)
+		p := e.nfsPreview("/create", body)
+		if c.needed != (len(p.PublicWrite) == 1) {
+			t.Errorf("%s write=%t: public_write %q", c.client, c.write, p.PublicWrite)
+		}
+		if c.needed {
+			e.nfsRefused("/create", body, CodePublicWrite)
+		} else {
+			e.nfsOK("/create", body)
+			e.nfsOK("/delete", `{"confirm":true,"dataset":"tank/media","confirm_name":"tank/media"}`)
+		}
+		e.nfsOK("/create", confirmed)
+		e.nfsOK("/delete", `{"confirm":true,"dataset":"tank/media","confirm_name":"tank/media"}`)
+	}
+	if !strings.Contains(e.log.String(), "action=share.nfs.create target=tank/media result=refused") || !strings.Contains(e.log.String(), "nfs_public_write_unconfirmed") {
+		t.Error(e.log)
+	}
+
+	// A change that keeps a public client with write access needs it, too;
+	// one that only reads does not.
+	e.nfsOK("/create", `{"confirm":true,"confirm_public_write":true,"dataset":"tank/media","clients":[{"address":"192.0.2.7","write":true}]}`)
+	e.nfsRefused("/update", `{"confirm":true,"dataset":"tank/media","clients":[{"address":"192.0.2.7","write":true},{"address":"10.0.0.0/8"}]}`, CodePublicWrite)
+	e.nfsOK("/update", `{"confirm":true,"dataset":"tank/media","clients":[{"address":"192.0.2.7"},{"address":"10.0.0.0/8","write":true}]}`)
+	// Taking access away never needs it.
+	e.nfsOK("/delete", `{"confirm":true,"dataset":"tank/media","confirm_name":"tank/media"}`)
 }
 
 func TestExportRefused(t *testing.T) {

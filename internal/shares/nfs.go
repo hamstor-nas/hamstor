@@ -145,6 +145,9 @@ const (
 	CodeExportFailed    = "nfs_export_failed"
 	CodeNFSRestart      = "nfs_restart_failed"
 	CodeNFSRollback     = "nfs_rollback_failed"
+	// CodePublicWrite: a client outside of private networks may write, and
+	// the request did not confirm it (confirm_public_write).
+	CodePublicWrite = "nfs_public_write_unconfirmed"
 )
 
 // ReasonExported: the file system is exported already.

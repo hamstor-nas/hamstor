@@ -208,6 +208,7 @@ User-facing description, with the reason for every option: `docs/NFS.md`. Code: 
 - Only `/etc/nfs.conf.d/hamstor.conf` and `/etc/exports.d/hamstor.exports` are written. `/etc/exports`, `/etc/nfs.conf` and other files are only read. Never use the ZFS property `sharenfs`.
 - NFSv4 over TCP only. Never add an option or code path that turns on NFSv2/NFSv3 or UDP, or exports with `no_root_squash`, `insecure`, `all_squash` or a `sec` other than `sys`.
 - Clients only through `ParseClient`: addresses and networks, no host names, wildcards or `/0`; at least one per export (a line without a client exports to everybody). The JSON in the file is checked again when it is read.
+- Write access for a client outside of private networks (`Public`, the same check as the warning) needs `confirm_public_write`, checked by the server on the fresh plan in `runNFS`, not only in the dialog. Never drop or loosen it; deleting an export never needs it.
 - The configuration is checked on a copy with `nfsconf` before it is written. After `exportfs -r` or the restart, check the exit code and the result (`etab`, `/proc/fs/nfsd`), and put the old files back on failure.
 - Client addresses go to the audit log as configuration, never to the application log; do not log messages of exportfs.
 - rpcbind and statd are masked only by the setup, after the preview and a successful restart, and only if `helperUsers` finds nothing that may use them; in doubt they stay. Never unmask them, and never touch them when exports change. A failed mask is a warning, not a rollback.

@@ -57,6 +57,8 @@ type nfsRequest struct {
 	DryRun      bool   `json:"dry_run"`
 	Confirm     bool   `json:"confirm"`
 	ConfirmName string `json:"confirm_name"`
+	// ConfirmPublicWrite confirms the clients of PublicWrite in the preview.
+	ConfirmPublicWrite bool `json:"confirm_public_write"`
 
 	Dataset string   `json:"dataset"`
 	Clients []Client `json:"clients"`
@@ -76,6 +78,9 @@ type NFSPreview struct {
 	Commands []string `json:"commands"`
 	// Warnings are codes (Notice*), with the addresses for NoticePublic.
 	Warnings []Problem `json:"warnings"`
+	// PublicWrite are the clients outside of private networks that may
+	// write. The request has to confirm them (confirm_public_write).
+	PublicWrite []string `json:"public_write"`
 }
 
 type nfsPlan struct {
@@ -164,7 +169,7 @@ func (s *Service) checkNFS(ctx context.Context, act nfsAction, req nfsRequest) (
 	if err != nil || state == fileModified {
 		return nil, refuse(http.StatusConflict, CodeNFSModified)
 	}
-	p := &nfsPlan{preview: NFSPreview{Dataset: req.Dataset, Confirm: zfs.ConfirmSimple, Files: []string{}, Backups: []string{}, Commands: []string{}, Warnings: []Problem{}}}
+	p := &nfsPlan{preview: NFSPreview{Dataset: req.Dataset, Confirm: zfs.ConfirmSimple, Files: []string{}, Backups: []string{}, Commands: []string{}, Warnings: []Problem{}, PublicWrite: []string{}}}
 	if act.typed {
 		p.preview.Confirm = zfs.ConfirmTyped
 	}
@@ -347,6 +352,9 @@ func (s *Service) warn(p *nfsPlan, e Export) {
 	for _, c := range e.Clients {
 		if Public(netipPrefix(c.Address)) {
 			public = append(public, c.Address)
+			if c.Write {
+				p.preview.PublicWrite = append(p.preview.PublicWrite, c.Address)
+			}
 		}
 	}
 	if len(public) > 0 {
@@ -474,6 +482,11 @@ func (s *Service) runNFS(base context.Context, act nfsAction, req nfsRequest, en
 	p, e := s.checkNFS(ctx, act, req)
 	if e != nil {
 		return nil, e
+	}
+	// Anyone in such a network can write as any user but root: the client
+	// sends the numbers. Checked on the plan, so also for an update.
+	if len(p.preview.PublicWrite) > 0 && !req.ConfirmPublicWrite {
+		return nil, refuse(http.StatusBadRequest, CodePublicWrite)
 	}
 	entry.Details, entry.Change = p.details, p.change
 	if p.setup {

@@ -128,7 +128,7 @@ A client is an IPv4 or IPv6 address or a network in CIDR notation, from a strict
 - entries that cover the same machines (`192.168.1.0/24` and `192.168.1.7`) are refused, so that it is clear which right counts;
 - at least one entry: a line without a client would export to everybody; at most 64.
 
-A client outside of private, loopback and link-local networks gets a warning (not a refusal): NFS has no passwords.
+A client outside of private, loopback and link-local networks (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `127.0.0.0/8`, `169.254.0.0/16`, `fc00::/7`, `fe80::/10`, `::1`) gets a warning: NFS has no passwords. A network that is only partly inside them counts as outside. Reading is allowed after the warning. **Write access** for such a client needs an extra confirmation: the dialog shows a box that has to be ticked before the button works, because the client sends the user numbers and anyone in that network can then act as any user except root. The server checks it, too (`confirm_public_write`), for a new export and for every change that keeps such a client with write access; deleting an export never needs it.
 
 Host names are not supported: NFS would trust whatever the name resolves to, and a changed address in DHCP would give the access to another machine. Give the clients a fixed address or a DHCP reservation.
 
@@ -179,7 +179,9 @@ Audit actions: `share.nfs.setup` (target `nfs`), `share.nfs.create`, `share.nfs.
 | `POST /api/shares/nfs/update` | the same, with the new list of clients |
 | `POST /api/shares/nfs/delete` | `{"dataset": "tank/media", "confirm": true, "confirm_name": "tank/media"}` |
 
-Error codes: `nfs_not_installed`, `nfs_not_set_up`, `nfs_file_modified`, `nfs_config_conflict` (with `problems`), `nfs_already_set_up`, `nfs_exports_unreadable`, `export_not_found`, `dataset_exported_elsewhere`, `invalid_nfs_client` (with `reason`: `nfs_client_invalid`, `nfs_client_everybody`, `nfs_client_not_network` with the network as `message`, `nfs_client_mapped`, `nfs_client_overlap`, `nfs_client_none`, `nfs_client_too_many`), `export_no_changes`, `nfs_export_failed`, `nfs_restart_failed`, `nfs_rollback_failed`, plus those of SMB for datasets (`dataset_not_found`, `dataset_not_shareable` with `reason`). Warnings of a result: `nfs_not_running`, `nfs_mask_failed` (setup). The list has `helpers` (the helpers that run) and `helpers_used` (why the setup leaves them alone).
+The preview of `create` and `update` has `public_write`: the clients outside of private networks that may write. If it is not empty, the request needs `"confirm_public_write": true`; otherwise it is refused with `nfs_public_write_unconfirmed` and nothing is changed.
+
+Error codes: `nfs_not_installed`, `nfs_not_set_up`, `nfs_file_modified`, `nfs_config_conflict` (with `problems`), `nfs_already_set_up`, `nfs_exports_unreadable`, `export_not_found`, `dataset_exported_elsewhere`, `invalid_nfs_client` (with `reason`: `nfs_client_invalid`, `nfs_client_everybody`, `nfs_client_not_network` with the network as `message`, `nfs_client_mapped`, `nfs_client_overlap`, `nfs_client_none`, `nfs_client_too_many`), `export_no_changes`, `nfs_export_failed`, `nfs_restart_failed`, `nfs_rollback_failed`, `nfs_public_write_unconfirmed`, plus those of SMB for datasets (`dataset_not_found`, `dataset_not_shareable` with `reason`). Warnings of a result: `nfs_not_running`, `nfs_mask_failed` (setup). The list has `helpers` (the helpers that run) and `helpers_used` (why the setup leaves them alone).
 
 ## Not included yet
 

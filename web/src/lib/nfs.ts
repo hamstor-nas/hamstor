@@ -81,11 +81,15 @@ export interface NfsPreview {
   backups: string[];
   commands: string[];
   warnings: Problem[];
+  /** Clients outside of private networks that may write; the request has to confirm them. */
+  public_write: string[];
 }
 
 export interface NfsRequest {
   dataset?: string;
   clients?: Client[];
+  /** Confirms the clients of NfsPreview.public_write; the server refuses without it. */
+  confirm_public_write?: boolean;
 }
 
 export type NfsAction = 'setup' | 'create' | 'update' | 'delete';
