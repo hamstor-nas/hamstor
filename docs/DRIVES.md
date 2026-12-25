@@ -164,7 +164,7 @@ All endpoints require a session.
 | `GET /api/drives/{id}` | `200` with one drive including `detail`; `400 invalid_drive_id`, `404 drive_not_found`, `503 smart_unavailable` with `reason`, `500 drive_list_failed` |
 | `POST /api/drives/{id}/wipe` | Wipes a drive; `{id}` is `wipe.id` of the drive, see [Wiping a drive](#wiping-a-drive) |
 
-A drive has `id`, `path`, `model`, `serial`, `size` (bytes), `type`, `transport`, `usb`, `temperature` (°C or null), `power_on_hours` (null if missing; 0 is a real value), `smart` (`state`, `passed`, `exit_status`, `checked_at`), `health` (`state`, `reasons` with `code`, `severity`, `value`, `limit`, `attribute`), `pools` and `wipe` (`id`, `allowed`, `reason`, `detail`, `found`). `detail` adds protocol, model family, firmware, rotation rate, attributes, the NVMe health log, the error log count, the self-test log and smartctl's messages.
+A drive has `id`, `path`, `model`, `serial`, `size` (bytes), `type`, `transport`, `usb`, `temperature` (°C or null), `power_on_hours` (null if missing; 0 is a real value), `smart` (`state`, `passed`, `exit_status`, `checked_at`), `health` (`state`, `reasons` with `code`, `severity`, `value`, `limit`, `attribute`), `pools` and `wipe` (`id`, `allowed`, `reason`, `detail`, `found`, `empty`; see [Empty drives](#empty-drives)). `detail` adds protocol, model family, firmware, rotation rate, attributes, the NVMe health log, the error log count, the self-test log and smartctl's messages.
 
 ## Wiping a drive
 
@@ -173,6 +173,10 @@ A drive has `id`, `path`, `model`, `serial`, `size` (bytes), `type`, `transport`
 > **This is not a secure erase.** Only the signatures and the first and last 16 MiB are removed. Everything in between stays on the drive and can be recovered. It is not enough before giving a drive away. There is no `blkdiscard` and no overwriting of the whole drive (see [REQUIREMENTS.md](https://github.com/hamstor-nas/hamstor/blob/main/docs/REQUIREMENTS.md), Future extensions).
 
 The dialog shows the model, size and kernel name, what will be removed (with the pool name of a ZFS label, if libblkid knows it), and the exact commands. The kernel name (e.g. `sda`) must be typed; a USB drive needs an extra checkbox. A drive on which nothing was found can be wiped too.
+
+### Empty drives
+
+The Drives page shows **Empty** in the column Pool, and the drive page in the section Pool, when lsblk shows no partition table, no partition, no file system or other signature and nothing on top of the drive (such as device-mapper), and the drive is in no pool (`wipe.empty` in the API). This is the state right now, as lsblk reports it; hamstor keeps no history per drive. **Empty does not mean that old data was overwritten:** after a wipe a drive is empty, but everything between the first and last 16 MiB is still there. A drive without a medium, or while the drives or the pools cannot be read, is never shown as empty. Being empty does not change whether, or how, a drive can be wiped.
 
 ### Refused drives
 

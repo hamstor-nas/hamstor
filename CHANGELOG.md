@@ -7,6 +7,7 @@ All notable changes to hamstor are documented in this file. The format is based 
 ### Added
 - Dashboard: the System card shows the memory errors that the kernel's EDAC drivers count since the system started, corrected and uncorrectable, per memory controller, with the modules that have errors. Without a memory controller in `/sys/devices/system/edac/mc` it says "ECC not detected", not "no ECC": the EDAC driver may not be loaded. hamstor only reads these files. `GET /api/system` has the new field `ecc`. See `docs/DASHBOARD.md`.
 - Notifications: uncorrectable memory errors raise a critical alert, with a new mail group "Memory" (`groups.memory`, on by default). Every new error while the alert is active is mailed as "Worse"; the alert is resolved when the counter is 0 again (after a reboot). See `docs/NOTIFICATIONS.md`.
+- Drives: a drive without partition table, partitions, signatures or anything on top of it, and in no pool, is shown as "Empty" in the list and on its page (`wipe.empty` in the API). This is the current state; it does not mean that old data was overwritten. Wiping such a drive works as before. See `docs/DRIVES.md`.
 - Shares: the dialog "Set up…" says that the NetBIOS service `nmbd` is not needed for the shares and that turning it off is optional (`systemctl disable --now nmbd`); hamstor does not change it.
 
 ### Changed

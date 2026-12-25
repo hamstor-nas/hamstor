@@ -161,6 +161,9 @@
     <h2>{t('drive.pool')}</h2>
     {#if d.pools.length === 0}
       <p class="muted">{t('drive.noPool')}</p>
+      {#if d.wipe.empty}
+        <p><strong>{t('drive.empty')}</strong> <span class="muted">{t('drive.emptyTip')}</span></p>
+      {/if}
     {:else}
       <ul class="plain">
         {#each d.pools as p, i (i)}

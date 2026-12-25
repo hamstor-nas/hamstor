@@ -187,6 +187,8 @@
   "drive.errorLog": "Einträge im Fehlerprotokoll",
   "drive.exitStatus": "Exit-Status von smartctl",
   "drive.noPool": "Von keinem ZFS-Pool verwendet.",
+  "drive.empty": "Leer",
+  "drive.emptyTip": "Keine Partitionstabelle, keine Partition und keine bekannte Signatur. Das ist der aktuelle Zustand; es heißt nicht, dass alte Daten überschrieben wurden.",
   "drive.attributes": "S.M.A.R.T.-Attribute",
   "drive.attr.name": "Attribut",
   "drive.attr.value": "Wert",

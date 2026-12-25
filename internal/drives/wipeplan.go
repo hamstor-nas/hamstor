@@ -154,7 +154,9 @@ func (s *Service) wipeInfo(t *tree, dk disk, pools []PoolUse, poolsKnown bool) W
 	w.ID = opaqueID(t.byID[dk.Path])
 	w.Reason, w.Detail = s.wipeReason(t, dk, pools, poolsKnown)
 	w.Allowed = w.Reason == ""
-	w.Found = signatures(t.devs[dk.Name], nil)
+	dev := t.devs[dk.Name]
+	w.Found = signatures(dev, nil)
+	w.Empty = w.Reason != NotKnown && w.Reason != NotMedium && len(pools) == 0 && len(w.Found) == 0 && len(dev.Children) == 0
 	return w
 }
 

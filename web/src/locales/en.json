@@ -187,6 +187,8 @@
   "drive.errorLog": "Error log entries",
   "drive.exitStatus": "smartctl exit status",
   "drive.noPool": "Not used by a ZFS pool.",
+  "drive.empty": "Empty",
+  "drive.emptyTip": "No partition table, no partition and no known signature. This is the current state; it does not mean that old data was overwritten.",
   "drive.attributes": "S.M.A.R.T. attributes",
   "drive.attr.name": "Attribute",
   "drive.attr.value": "Value",

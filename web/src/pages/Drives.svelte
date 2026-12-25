@@ -168,7 +168,11 @@
               {#each d.pools as p, i (i)}
                 <div>{p.pool} <span class="muted">({t(`vdev.class.${p.class as 'data'}`)})</span></div>
               {:else}
-                <span class="muted">–</span>
+                {#if d.wipe.empty}
+                  <span class="muted" title={t('drive.emptyTip')}>{t('drive.empty')}</span>
+                {:else}
+                  <span class="muted">–</span>
+                {/if}
               {/each}
             </td>
             <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->

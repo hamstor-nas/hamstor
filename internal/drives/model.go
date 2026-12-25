@@ -71,6 +71,11 @@ type WipeInfo struct {
 	Reason string      `json:"reason,omitempty"`
 	Detail string      `json:"detail,omitempty"`
 	Found  []Signature `json:"found"`
+	// Empty: lsblk shows no partition table, no partition, no signature and
+	// nothing on top of the drive, and it is in no pool. This is the current
+	// state only: it does not mean that old data was overwritten. False if
+	// that is not known.
+	Empty bool `json:"empty"`
 }
 
 // Signature is something a wipe removes: a partition table ("gpt", "dos"), a

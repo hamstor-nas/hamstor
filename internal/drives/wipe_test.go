@@ -7,7 +7,9 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -271,13 +273,48 @@ func TestWipeEligibility(t *testing.T) {
 		if dk.Name != "sdo" && w.ID != idOf(dk.Name) || strings.Contains(w.ID, "sd") {
 			t.Errorf("%s: ID %q", dk.Name, w.ID)
 		}
+		// Every disk here has something on it, is unreadable or has no medium.
+		if w.Empty {
+			t.Errorf("%s: empty (found %v)", dk.Name, w.Found)
+		}
 		// Pools not readable: nothing can be wiped.
 		if w := e.w.svc.wipeInfo(tr, dk, nil, false); w.Allowed {
 			t.Errorf("%s: allowed without the state of the pools", dk.Name)
 		}
 	}
-	if w := e.w.svc.wipeInfo(nil, tr.disks[1], nil, true); w.Allowed || w.Reason != NotKnown {
+	if w := e.w.svc.wipeInfo(nil, tr.disks[1], nil, true); w.Allowed || w.Reason != NotKnown || w.Empty {
 		t.Errorf("unreadable: %+v", w)
+	}
+}
+
+// "Empty" is what lsblk shows now: no partition table, partition,
+// signature or holder, and no pool. It changes nothing about wiping.
+func TestWipeEmpty(t *testing.T) {
+	e := newWipeEnv(t)
+	e.lsblk = strings.TrimSuffix(e.after, "]}") + `,
+{"name":"sdt","path":"/dev/sdt","type":"disk","size":4294967296,"children":[{"name":"dm-0","path":"/dev/mapper/x","type":"crypt","size":4294967296}]}]}`
+	tr, err := e.w.svc.readTree(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, dk := range tr.disks {
+		w := e.w.svc.wipeInfo(tr, dk, nil, true)
+		got[dk.Name] = fmt.Sprintf("empty=%v allowed=%v", w.Empty, w.Allowed)
+		if dk.Name == "sdb" {
+			if w := e.w.svc.wipeInfo(tr, dk, []PoolUse{{Pool: "tank"}}, true); w.Empty {
+				t.Error("empty, but in a pool")
+			}
+			// Without the state of the pools it is not known.
+			if w := e.w.svc.wipeInfo(tr, dk, nil, false); w.Empty || w.Allowed {
+				t.Errorf("pools unknown: %+v", w)
+			}
+		}
+	}
+	want := map[string]string{"sdb": "empty=true allowed=true", "sdc": "empty=true allowed=true", "sdi": "empty=true allowed=true",
+		"sdt": "empty=false allowed=false"}
+	if !maps.Equal(got, want) {
+		t.Errorf("%v", got)
 	}
 }
 

@@ -25,6 +25,11 @@ export interface WipeInfo {
   reason?: string;
   detail?: string;
   found: Signature[];
+  /**
+   * No partition table, partition, signature or holder, and in no pool (from
+   * lsblk). The current state only: old data was not necessarily overwritten.
+   */
+  empty: boolean;
 }
 
 export interface WipePreview {
