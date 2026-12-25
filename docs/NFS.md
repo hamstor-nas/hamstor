@@ -138,7 +138,7 @@ With `sec=sys` the client sends the numbers of the user and its groups, and the 
 
 Like for SMB, hamstor shows the owner, group and mode of the exported directory with their numbers and does not change them. It warns if a client may write but nobody except root can (root is `nobody` for clients), or if only root can open the directory.
 
-A dataset can be shared over SMB and NFS at the same time. The dialog and the list say so: SMB checks users by password, NFS trusts the numbers of the client.
+A dataset can be shared over SMB and NFS at the same time. The dialog and the list say so: SMB checks users by password, NFS trusts the numbers of the client. What to watch then: [SMB and NFS on the same dataset](SHARES.md#smb-and-nfs-on-the-same-dataset).
 
 ### Changes and rollback
 

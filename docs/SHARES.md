@@ -131,6 +131,15 @@ On the page **Datasets**, these actions are **refused** for a dataset that has a
 
 Otherwise the share would silently show an empty directory of the system disk. Delete the share first. Exporting a pool only warns: it is often done to move the disks, and the shares work again after the import. `zfs` on the command line is not checked; the page **Shares** then says that the dataset is not mounted. Shares that you set up in `smb.conf` yourself are not considered.
 
+### SMB and NFS on the same dataset
+
+A dataset can be an SMB share and an [NFS export](NFS.md) at the same time; both give access to the same files. The NFS tab says so in the dialog and in the list. The two kinds of access work differently:
+
+- **Who a user is.** Over SMB, a user signs in with the SMB password and works as its account on the NAS, with the number (UID) and groups it has there. Over NFS (`sec=sys`) there is no password: the client sends the numbers of its own user and groups, and the NAS trusts them; root on a client is `nobody` (`root_squash`). The same person only has the same rights over both if the user and the groups on the client have the same numbers as on the NAS (see [`USERS.md`](USERS.md) and [Users and numbers](NFS.md#users-and-numbers)).
+- **Access is set separately.** The users and groups of the SMB share do not limit the NFS export, and the clients of the export do not limit the SMB share. Taking a user away from the share does not take away NFS access from a client.
+- **The rights of the files apply to both**, and hamstor changes neither owners nor modes. A directory for a group, as in [File permissions](#file-permissions) (`chown root:family`, `chmod 2770`), works over NFS, too, if the users on the clients send the number of that group. `inherit permissions = yes` is a setting of Samba only: files created over NFS get their mode from the client.
+- Both protect the dataset on the page **Datasets** (see above and [Protection of datasets](NFS.md#protection-of-datasets)).
+
 ## SMB passwords
 
 Passwords for shares are separate from those of the system. They are set on the page **Users**, only for users of hamstor, and are kept in Samba's own database (`/var/lib/samba/private/passdb.tdb`). They do not allow signing in to hamstor or the system.
@@ -204,4 +213,4 @@ With `"dry_run": true` nothing is changed and the answer is the preview. Otherwi
 
 ## Not included yet
 
-NFS, subfolders, Windows ACLs, a recycle bin, Time Machine, a log of file access, setting the owner of the shared directory, and more; see "Future extensions" in [`REQUIREMENTS.md`](https://github.com/hamstor-nas/hamstor/blob/main/docs/REQUIREMENTS.md).
+Subfolders, Windows ACLs, a recycle bin, Time Machine, a log of file access, setting the owner of the shared directory, and more; see "Future extensions" in [`REQUIREMENTS.md`](https://github.com/hamstor-nas/hamstor/blob/main/docs/REQUIREMENTS.md).
