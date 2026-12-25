@@ -170,7 +170,9 @@ func render(shares []Share) []byte {
 	for _, s := range sorted(shares) {
 		b.WriteString("\n" + s.section())
 	}
-	// What follows the include line in smb.conf belongs to [global] again.
+	// What follows the include line in smb.conf belongs to [global] again;
+	// without this, a global line there (e.g. server smb encrypt = required,
+	// see docs/SHARES.md) would end up in the last share.
 	b.WriteString("\n[global]\n")
 	return []byte(b.String())
 }
