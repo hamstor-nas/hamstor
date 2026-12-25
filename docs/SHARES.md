@@ -180,7 +180,7 @@ Samba stores the password as an NT hash, which is equivalent to the password for
 
 The shares need **TCP port 445**. hamstor does not change the firewall. Do not make the port reachable from the internet; use a VPN. Ports 137 to 139 are not used once Samba is set up.
 
-**nmbd** (the NetBIOS name service, UDP ports 137 and 138) is not needed for the shares of hamstor: its settings allow only SMB 3 (`server min protocol = SMB3_00`) on TCP port 445 and turn NetBIOS off (`disable netbios = yes`), and clients connect by name or address. The Debian package `samba` enables `nmbd`, so it may still show as running; with these settings it does not listen on ports 137 and 138 (seen on Debian 13 with Samba 4.22). hamstor never enables, disables or stops `nmbd`; "Set up…" only restarts it if it is running already (`systemctl try-restart nmbd.service`), so that it reads the new settings. Turning it off is **optional**, if you do not need NetBIOS name browsing:
+**nmbd** (the NetBIOS name service, UDP ports 137 and 138) is not needed for the shares of hamstor: its settings allow only SMB 3 (`server min protocol = SMB3_00`) on TCP port 445 and turn NetBIOS off (`disable netbios = yes`), and clients connect by name or address. The Debian package `samba` enables `nmbd`, so it may still show as running; with these settings it does not listen on ports 137 and 138 (seen on Debian 13 with Samba 4.22). hamstor never enables, disables or stops `nmbd`; "Set up…" only restarts it if it is running already (`systemctl try-restart nmbd.service`), so that it reads the new settings. Turning it off is **optional**, if you do not need NetBIOS name browsing (the dialog "Set up…" says so, too):
 
 ```sh
 systemctl disable --now nmbd

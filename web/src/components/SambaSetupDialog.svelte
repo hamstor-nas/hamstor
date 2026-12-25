@@ -64,6 +64,7 @@
         {/if}
         <li>{t('share.setup.effect')}</li>
         <li>{t('share.setup.restart')}</li>
+        <li>{t('share.setup.nmbd')} <code>systemctl disable --now nmbd</code></li>
       </ul>
       <details>
         <summary>{t('share.setup.config')}</summary>

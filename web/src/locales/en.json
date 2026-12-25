@@ -1115,6 +1115,7 @@
   "share.setup.backup": "smb.conf is copied before to:",
   "share.setup.effect": "The settings apply to all of Samba: SMB 3 with signing, encryption for clients that can do it, no guests, only port 445, no NetBIOS. Home directories and printers are no longer shared.",
   "share.setup.restart": "Samba is restarted; open connections are interrupted.",
+  "share.setup.nmbd": "The NetBIOS service nmbd is not needed for the shares of hamstor. hamstor does not change it; it is only restarted if it is running already. Turning it off is optional, if you do not need NetBIOS name browsing:",
   "share.setup.config": "Show the file",
   "share.setup.done": "Samba is set up.",
   "share.manual.title": "smb.conf has to be changed by hand",

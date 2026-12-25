@@ -4,6 +4,9 @@ All notable changes to hamstor are documented in this file. The format is based 
 
 ## [Unreleased]
 
+### Added
+- Shares: the dialog "Set up…" says that the NetBIOS service `nmbd` is not needed for the shares and that turning it off is optional (`systemctl disable --now nmbd`); hamstor does not change it.
+
 ### Development
 - `make linkcheck` (part of `make lint`) checks the links in all tracked Markdown files offline: files, anchors with GitHub's heading slugs, and links to this repository on GitHub. It is a development tool in `tools/linkcheck` and not part of the package.
 - `packaging/release/build-in-container.sh` reuses an existing build image unless `HAMSTOR_REFRESH=1` is set, so that a second build gets the same `build_image_id`, and logs the ID of the image it uses.

@@ -349,8 +349,9 @@ func (s *Service) planSetup(_ context.Context, _ request, p *plan, shares []Shar
 	p.shares, p.guests = shares, true
 	p.preview.Name = "samba"
 	p.preview.Config = string(render(shares))
-	// The port and the NetBIOS service only change with a restart. nmbd does
-	// not start again without NetBIOS.
+	// The port and the NetBIOS setting only change with a restart.
+	// try-restart restarts nmbd only if it is running already, so that it
+	// reads the new settings; hamstor never enables, disables or stops it.
 	p.commands = [][]string{
 		{samba.SystemctlPath, "restart", "smbd.service"},
 		{samba.SystemctlPath, "try-restart", "nmbd.service"},
