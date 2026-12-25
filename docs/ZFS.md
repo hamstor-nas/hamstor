@@ -664,6 +664,13 @@ For each interval (class), the policy says how many snapshots to keep, from 0 (o
 - **Missed times:** if the service was stopped, the clock jumped or a snapshot was not possible, hamstor creates one snapshot for everything that was missed, never a series. It checks this at its start and at every full hour.
 - **Change of the clocks:** an hour that does not exist is left out; the hour that comes twice in autumn gets two hourly snapshots. Where midnight does not exist, the daily snapshot is made at the first moment of the day.
 
+**At the start and after switching on.** The rule behind the points above: a class is due when its current period (the hour since the full hour, the day since 00:00, the week since Monday 00:00, the month since the 1st) has no automatic snapshot of this policy yet. hamstor checks this right at its start and then at every full hour.
+
+- Switching on a policy (a new one, one that was off, or a class raised from 0) counts the current period of each of its classes as done. Example: hourly snapshots switched on at 10:20 give the first one at 11:00, not at once; a daily class starts at the next 00:00.
+- At the start, hamstor creates **one** snapshot right away for all classes that are due, and no series for the periods that were missed. Example: hamstor was stopped from 08:30 to 10:20. At 10:20 it creates one snapshot for the current hour (and for the day, week or month if their period has none yet); the one for 09:00 is not made up, and the next hourly one follows at 11:00.
+- That is why a restart between switching on and the first full hour gives a snapshot at the start: switched on at 10:20 and restarted at 10:40, a new policy gets one snapshot at 10:40 for all its classes.
+- If the pool is not imported yet at the start, hamstor tries again every 15 seconds for up to 10 minutes (see [When no snapshot is created](#when-no-snapshot-is-created)).
+
 ### Names and marks
 
 Automatic snapshots are named `hamstor-auto-<class>-YYYYMMDD-HHMMSS`, with the highest of their classes and the time they were created. Should that name be taken (e.g. because the clock was set back), the next free second is used. Two ZFS user properties are set together with the snapshot:
