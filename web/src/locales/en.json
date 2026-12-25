@@ -1155,7 +1155,7 @@
   "share.notMounted": "The dataset is not mounted, so the share shows no files.",
   "share.missing": "No longer users or groups of hamstor: {names}. They are removed when the share is saved.",
   "share.root.acl": "The directory has an access list (ACL), which is not evaluated here.",
-  "share.root.blocked": "The rights of the directory do not allow what the share grants to: {names}",
+  "share.root.blocked": "The owner, group and mode of the shared directory (or of a directory above it) do not allow what the share grants to {names}. This is about this share only; the pool and other shares are not affected. Give the directory an owner or group that fits the share, see \"File permissions\" in SHARES.md.",
   "share.root.help": "How to change that",
   "share.root.commands": "hamstor does not change the rights of files. These commands, run as root, give the group the directory itself; existing files in it stay as they are:",
   "share.others": "Other shares of Samba",

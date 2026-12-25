@@ -9,6 +9,7 @@ All notable changes to hamstor are documented in this file. The format is based 
 
 ### Changed
 - NFS exports: write access for a client outside of private networks needs an extra confirmation in the dialog, and the API refuses it without `"confirm_public_write": true` (`nfs_public_write_unconfirmed`). Read-only access and private networks are unchanged. See `docs/NFS.md`.
+- Shares: the hint about the rights of a shared directory says that it concerns only this share (its directory and those above it), not the pool or other shares, and points to "File permissions" in `docs/SHARES.md`.
 
 ### Development
 - `make linkcheck` (part of `make lint`) checks the links in all tracked Markdown files offline: files, anchors with GitHub's heading slugs, and links to this repository on GitHub. It is a development tool in `tools/linkcheck` and not part of the package.

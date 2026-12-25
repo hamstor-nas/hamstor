@@ -1155,7 +1155,7 @@
   "share.notMounted": "Das Dataset ist nicht eingehängt, die Freigabe zeigt daher keine Dateien.",
   "share.missing": "Keine Benutzer oder Gruppen von hamstor mehr: {names}. Sie werden entfernt, sobald die Freigabe gespeichert wird.",
   "share.root.acl": "Das Verzeichnis hat eine Zugriffsliste (ACL), die hier nicht ausgewertet wird.",
-  "share.root.blocked": "Die Rechte des Verzeichnisses erlauben nicht, was die Freigabe erlaubt für: {names}",
+  "share.root.blocked": "Besitzer, Gruppe und Modus des freigegebenen Verzeichnisses (oder eines Verzeichnisses darüber) erlauben {names} nicht, was die Freigabe erlaubt. Das betrifft nur diese Freigabe; der Pool und andere Freigaben sind nicht betroffen. Geben Sie dem Verzeichnis einen Besitzer oder eine Gruppe, die zur Freigabe passt, siehe „File permissions“ in SHARES.md.",
   "share.root.help": "So lässt sich das ändern",
   "share.root.commands": "hamstor ändert keine Dateirechte. Diese Befehle, als root ausgeführt, geben der Gruppe das Verzeichnis selbst; vorhandene Dateien darin bleiben, wie sie sind:",
   "share.others": "Andere Freigaben von Samba",
