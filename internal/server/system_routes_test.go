@@ -39,7 +39,7 @@ func TestSystemRoute(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); rec.Code != http.StatusOK || err != nil {
 		t.Fatalf("%d %v", rec.Code, err)
 	}
-	want := []string{"cpus", "hostname", "load", "memory", "uptime_seconds", "version"}
+	want := []string{"cpus", "ecc", "hostname", "load", "memory", "uptime_seconds", "version"}
 	if keys := slices.Sorted(maps.Keys(got)); !slices.Equal(keys, want) {
 		t.Errorf("fields %v, want %v", keys, want)
 	}

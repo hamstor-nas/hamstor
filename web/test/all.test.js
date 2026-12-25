@@ -18,3 +18,4 @@ import './alerts.test.js';
 import './accounts.test.js';
 import './shares.test.js';
 import './nfs.test.js';
+import './system.test.js';

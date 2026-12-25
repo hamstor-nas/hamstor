@@ -79,6 +79,8 @@ func mailable(s Settings, c *condition) bool {
 		return s.Groups.SmartUnreadable && (s.IncludeUSB || !c.USB)
 	case TypeSnapshotMissing, TypeSnapshotRetention, TypeSnapshotOrphaned:
 		return s.Groups.Snapshots
+	case TypeMemoryErrors:
+		return s.Groups.Memory
 	}
 	return false
 }
@@ -177,10 +179,14 @@ func (c *condition) take(o observation) {
 }
 
 // worse reports whether o is worth a mail of its own: a higher severity or
-// a new kind of finding, but not a counter that keeps rising.
+// a new kind of finding, but not a counter that keeps rising. Uncorrectable
+// memory errors are the exception: each new one may have damaged data.
 func worse(c *condition, o observation) bool {
 	if o.Severity == SeverityCritical && c.Severity != SeverityCritical {
 		return true
+	}
+	if c.Type == TypeMemoryErrors {
+		return memoryErrors(o.Reasons) > memoryErrors(c.Reasons)
 	}
 	switch c.Type {
 	case TypeDriveHealth, TypePoolErrors, TypeSnapshotMissing, TypeSnapshotRetention:

@@ -21,6 +21,7 @@ import (
 	"github.com/hamstor-nas/hamstor/internal/drives"
 	"github.com/hamstor-nas/hamstor/internal/logging"
 	"github.com/hamstor-nas/hamstor/internal/secrets"
+	"github.com/hamstor-nas/hamstor/internal/sysinfo"
 	"github.com/hamstor-nas/hamstor/internal/zfs"
 )
 
@@ -57,6 +58,7 @@ type env struct {
 	pools    zfs.Status
 	drives   drives.Status
 	policies []zfs.PolicyStatus
+	memory   sysinfo.ECC
 }
 
 func newEnv(t *testing.T) *env {
@@ -64,6 +66,7 @@ func newEnv(t *testing.T) *env {
 	e := &env{t: t, dir: t.TempDir(), smtp: newFakeSMTP(t), log: &syncBuffer{}, clock: time.Unix(1796000000, 0).UTC()}
 	e.pools = zfs.Status{Available: true, Pools: []zfs.Pool{}}
 	e.drives = drives.Status{Available: true, Drives: []drives.Drive{}}
+	e.memory = sysinfo.ECC{Controllers: []sysinfo.MemoryController{}}
 	e.restart()
 	return e
 }
@@ -77,6 +80,7 @@ func (e *env) restart() {
 		Pools:    func(context.Context) zfs.Status { return e.pools },
 		Drives:   func(context.Context, time.Duration) drives.Status { return e.drives },
 		Policies: func() []zfs.PolicyStatus { return e.policies },
+		Memory:   func() sysinfo.ECC { return e.memory },
 		Hostname: "nas", Audit: audit.New(logs), Log: logs.App,
 	})
 	if err != nil {

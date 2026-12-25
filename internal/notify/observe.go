@@ -11,6 +11,7 @@ import (
 
 	"github.com/hamstor-nas/hamstor/internal/driveid"
 	"github.com/hamstor-nas/hamstor/internal/drives"
+	"github.com/hamstor-nas/hamstor/internal/sysinfo"
 	"github.com/hamstor-nas/hamstor/internal/zfs"
 )
 
@@ -360,4 +361,46 @@ func driveKeys(list []drives.Drive, readable map[string]knownDrive) []string {
 func hashKey(a, b string) string {
 	h := sha256.Sum256([]byte(a + "\x00" + b))
 	return hex.EncodeToString(h[:8])
+}
+
+// Reason code of the memory alert; its parameter "count" is the number of
+// uncorrectable errors since the system started.
+const reasonMemoryUncorrectable = "memory_uncorrectable"
+
+// observeMemory turns the EDAC counters into observations, one per memory
+// controller. ok is false if the list of controllers could not be read.
+//
+// The counters start at 0 with every boot, so there is no baseline: an
+// uncorrectable error counted since the start is an alert, also right after
+// a reboot, and the alert ends when the counter is 0 again (after a reboot,
+// or a reset by hand). A counter that cannot be read says nothing.
+func observeMemory(e sysinfo.ECC) (list []observation, ok bool) {
+	if e.Unreadable {
+		return nil, false
+	}
+	for _, c := range e.Controllers {
+		o := obs(TypeMemoryErrors, c.Name, c.Name)
+		switch {
+		case c.Uncorrectable == nil:
+		case *c.Uncorrectable > 0:
+			o.result, o.Severity = isActive, SeverityCritical
+			o.Reasons = []Reason{{Code: reasonMemoryUncorrectable, Params: map[string]string{"count": utoa(*c.Uncorrectable)}}}
+		default:
+			o.result = isClear
+		}
+		list = append(list, o)
+	}
+	return list, true
+}
+
+// memoryErrors is the number in the reason of a memory alert; 0 if there is
+// none.
+func memoryErrors(reasons []Reason) uint64 {
+	for _, r := range reasons {
+		if r.Code == reasonMemoryUncorrectable {
+			n, _ := strconv.ParseUint(r.Params["count"], 10, 64)
+			return n
+		}
+	}
+	return 0
 }

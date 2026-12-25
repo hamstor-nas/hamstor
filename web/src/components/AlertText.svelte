@@ -5,7 +5,8 @@
   import type { Alert, LogEvent } from '../lib/notifications';
   import { links } from '../lib/router.svelte';
 
-  // What an alert is about, with a link to the pool, dataset or drive, and
+  // What an alert is about, with a link to the pool, dataset, drive or the
+  // dashboard (memory), and
   // why. For an entry of the event log, event is its type; what is over needs
   // no reasons.
   let { alert, event }: { alert: Alert; event?: LogEvent['type'] } = $props();
@@ -15,6 +16,7 @@
 
   const href = $derived.by(() => {
     if (alert.type === 'snapshot_orphaned') return links.snapshots; // the dataset is gone
+    if (alert.type === 'memory_errors') return links.dashboard; // the memory controllers are shown there
     if (alert.type.startsWith('snapshot_')) return links.dataset(alert.object);
     return alert.type.startsWith('pool_') ? links.pool(alert.object) : links.drive(alert.object);
   });

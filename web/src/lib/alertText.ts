@@ -9,7 +9,7 @@ import type { Alert, AlertReason, LogEvent } from './notifications';
  * Without a message of zfs, "message" is a code (messageOr in observe.go).
  */
 export function reasonText(r: AlertReason): string {
-  const own = r.code.startsWith('snapshot_') || ['pool_state', 'device_errors', 'data_errors', 'smart_no_data', 'smart_error'].includes(r.code);
+  const own = r.code.startsWith('snapshot_') || r.code.startsWith('memory_') || ['pool_state', 'device_errors', 'data_errors', 'smart_no_data', 'smart_error'].includes(r.code);
   const message = r.params?.message;
   const params = message ? { ...r.params, message: errorText(message) ?? message } : r.params;
   return t(`${own ? 'alert' : 'drive'}.reason.${r.code}` as MessageKey, params);

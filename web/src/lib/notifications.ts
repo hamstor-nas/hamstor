@@ -13,7 +13,7 @@ export interface AlertReason {
 }
 
 export interface Alert {
-  type: 'pool_state' | 'pool_errors' | 'drive_health' | 'drive_temperature' | 'drive_unreadable' | 'snapshot_missing' | 'snapshot_retention' | 'snapshot_orphaned';
+  type: 'pool_state' | 'pool_errors' | 'drive_health' | 'drive_temperature' | 'drive_unreadable' | 'snapshot_missing' | 'snapshot_retention' | 'snapshot_orphaned' | 'memory_errors';
   severity: Severity;
   object: string;
   model?: string;
@@ -48,7 +48,7 @@ export interface NotificationSettings {
   from: string;
   recipients: string[];
   language: 'en' | 'de';
-  groups: { pools: boolean; drives: boolean; smart_unreadable: boolean; snapshots: boolean };
+  groups: { pools: boolean; drives: boolean; smart_unreadable: boolean; snapshots: boolean; memory: boolean };
   include_usb: boolean;
   reminder_hours: number;
   drive_check_interval_seconds: number;

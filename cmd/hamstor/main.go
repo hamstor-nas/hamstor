@@ -182,10 +182,12 @@ func run(configDir, stateDir, listenFlag string, listenSet bool, logs *logging.L
 	if err != nil {
 		log.Warn("cannot read the host name for notification mails", "error", err)
 	}
+	system := sysinfo.NewService(version.Version, log)
 	notifier, err := notify.New(notify.Options{
 		StateDir: stateDir, Secrets: secrets.NewStore(stateDir),
 		Pools: pools.Status, Drives: driveSvc.StatusMaxAge,
 		Policies: policies.Statuses,
+		Memory:   system.ECC,
 		Hostname: hostname, Audit: auditLog, Log: log,
 	})
 	if err != nil {
@@ -209,7 +211,6 @@ func run(configDir, stateDir, listenFlag string, listenSet bool, logs *logging.L
 	})
 	poolActions.SetShares(shareSvc.Shares)
 
-	system := sysinfo.NewService(version.Version, log)
 	hub.AddSource("system", systemInterval, func(ctx context.Context) any { return system.Info(ctx) })
 
 	srv := &http.Server{

@@ -17,6 +17,7 @@ import (
 	"github.com/hamstor-nas/hamstor/internal/audit"
 	"github.com/hamstor-nas/hamstor/internal/drives"
 	"github.com/hamstor-nas/hamstor/internal/secrets"
+	"github.com/hamstor-nas/hamstor/internal/sysinfo"
 	"github.com/hamstor-nas/hamstor/internal/zfs"
 )
 
@@ -45,13 +46,16 @@ type Options struct {
 	Drives func(ctx context.Context, maxAge time.Duration) drives.Status
 	// Policies returns the snapshot policies with their state.
 	Policies func() []zfs.PolicyStatus
+	// Memory reads the memory error counters of EDAC; nil: not watched.
+	Memory func() sysinfo.ECC
 	// Hostname names this system in the mails.
 	Hostname string
 	Audit    *audit.Logger
 	Log      *slog.Logger
 }
 
-// Service watches pools, drives and snapshot policies and sends mails.
+// Service watches pools, drives, snapshot policies and memory errors and
+// sends mails.
 type Service struct {
 	o      Options
 	log    *slog.Logger
@@ -153,7 +157,11 @@ func (s *Service) load(path string, v any, version *int) bool {
 // Run checks and sends until ctx ends.
 func (s *Service) Run(ctx context.Context) {
 	var wg sync.WaitGroup
-	for _, loop := range []func(context.Context){s.poolLoop, s.driveLoop, s.policyLoop, s.mailLoop} {
+	loops := []func(context.Context){s.poolLoop, s.driveLoop, s.policyLoop, s.mailLoop}
+	if s.o.Memory != nil {
+		loops = append(loops, s.memoryLoop)
+	}
+	for _, loop := range loops {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -183,6 +191,12 @@ func (s *Service) policyLoop(ctx context.Context) {
 	}
 }
 
+func (s *Service) memoryLoop(ctx context.Context) {
+	for ctx.Err() == nil {
+		sleep(ctx, s.checkMemory(), nil)
+	}
+}
+
 func (s *Service) mailLoop(ctx context.Context) {
 	for ctx.Err() == nil {
 		s.sendDue(ctx)
@@ -205,6 +219,7 @@ var (
 	driveTypes = []string{TypeDriveHealth, TypeDriveTemp, TypeDriveUnreadable}
 
 	policyTypes = []string{TypeSnapshotMissing, TypeSnapshotRetention, TypeSnapshotOrphaned}
+	memoryTypes = []string{TypeMemoryErrors}
 )
 
 // checkPools checks the pools once and returns the time until the next
@@ -245,6 +260,19 @@ func (s *Service) checkPolicies() time.Duration {
 	now := s.now()
 	s.applyLocked(policyTypes, list, now, false)
 	return s.state.nextCheck(policyTypes, now, PolicyInterval)
+}
+
+// checkMemory checks the memory error counters once, see checkPools. While
+// the list of memory controllers cannot be read, alerts stay as they are.
+func (s *Service) checkMemory() time.Duration {
+	list, ok := observeMemory(s.o.Memory())
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := s.now()
+	if ok {
+		s.applyLocked(memoryTypes, list, now, false)
+	}
+	return s.state.nextCheck(memoryTypes, now, MemoryInterval)
 }
 
 func (s *Service) applyLocked(types []string, list []observation, now time.Time, changed bool) {

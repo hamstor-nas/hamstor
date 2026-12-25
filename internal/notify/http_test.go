@@ -40,7 +40,7 @@ func TestSettingsDefaults(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got.Enabled || got.IncludeUSB || got.PasswordSet || got.ReminderHours != 24 || got.DriveCheckIntervalSeconds != 600 ||
-		got.Security != SecuritySTARTTLS || got.Port != 587 || got.Groups != (Groups{true, true, true, true}) {
+		got.Security != SecuritySTARTTLS || got.Port != 587 || got.Groups != (Groups{true, true, true, true, true}) {
 		t.Errorf("%+v", got)
 	}
 	if _, err := os.Stat(filepath.Join(e.dir, SettingsFile)); err == nil {

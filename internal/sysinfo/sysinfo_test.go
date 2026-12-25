@@ -27,6 +27,7 @@ func newTest(t *testing.T, files map[string]string) (*Service, *strings.Builder)
 	var log strings.Builder
 	s := NewService("1.2.3", slog.New(slog.NewTextHandler(&log, nil)))
 	s.proc = dir
+	s.edac = filepath.Join(dir, "edac") // never the real /sys
 	return s, &log
 }
 

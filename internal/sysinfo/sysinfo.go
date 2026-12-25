@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
 // Package sysinfo reads basic facts about the system (host name, uptime,
-// load, memory) from /proc for the dashboard. It is read-only and runs no
-// commands.
+// load, memory) from /proc, and the memory error counters of EDAC from
+// /sys, for the dashboard. It is read-only and runs no commands.
 package sysinfo
 
 import (
@@ -39,6 +39,8 @@ type Info struct {
 	CPUs int         `json:"cpus"`
 	// Memory in bytes.
 	Memory *Memory `json:"memory"`
+	// ECC are the memory error counters of EDAC.
+	ECC ECC `json:"ecc"`
 }
 
 // Memory is the main memory. Used is everything that is not available for
@@ -53,6 +55,7 @@ type Service struct {
 	version string
 	log     *slog.Logger
 	proc    string // "/proc", or a directory with fixtures in tests
+	edac    string // EDACRoot, or a directory with fixtures in tests
 
 	mu     sync.Mutex
 	failed bool // the last read had an error, to log it once
@@ -60,7 +63,7 @@ type Service struct {
 
 // NewService returns the service. version is the version of hamstor.
 func NewService(version string, log *slog.Logger) *Service {
-	return &Service{version: version, log: log, proc: "/proc"}
+	return &Service{version: version, log: log, proc: "/proc", edac: EDACRoot}
 }
 
 // Routes registers GET /api/system (behind the session middleware).
@@ -95,8 +98,18 @@ func (s *Service) Info(context.Context) Info {
 	read("uptime", func(b []byte) (err error) { in.UptimeSeconds, err = parseUptime(b); return })
 	read("loadavg", func(b []byte) (err error) { in.Load, err = parseLoad(b); return })
 	read("meminfo", func(b []byte) (err error) { in.Memory, err = parseMemory(b); return })
+	var err error
+	in.ECC, err = ReadECC(s.edac)
+	errs = append(errs, err)
 	s.noteError(errors.Join(errs...))
 	return in
+}
+
+// ECC reads the memory error counters, for the notifications. It logs
+// nothing: Info does that for the dashboard.
+func (s *Service) ECC() ECC {
+	ecc, _ := ReadECC(s.edac)
+	return ecc
 }
 
 // noteError logs a problem once until reading works again.

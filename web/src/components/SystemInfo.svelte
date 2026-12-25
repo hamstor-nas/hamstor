@@ -2,10 +2,16 @@
 <script lang="ts">
   import { formatBytes, formatNumber, formatPercent, formatUptime } from '../lib/format';
   import { t } from '../lib/i18n.svelte';
-  import type { SystemInfo } from '../lib/system';
+  import { eccLevel, modulesToName, type SystemInfo } from '../lib/system';
+  import StatusIcon from './StatusIcon.svelte';
 
-  // Host name, version, uptime, load and memory. "–": could not be read.
+  // Host name, version, uptime, load, memory and memory errors (ECC). "–":
+  // could not be read.
   let { system }: { system: SystemInfo } = $props();
+
+  const counts = (c: { corrected: number | null; uncorrectable: number | null }) =>
+    t('system.eccCounts', { corrected: number(c.corrected), uncorrectable: number(c.uncorrectable) });
+  const number = (v: number | null) => (v === null ? t('system.eccUnknown') : formatNumber(v, 0));
 </script>
 
 <dl>
@@ -43,6 +49,28 @@
       {/if}
     </dd>
   </div>
+  <div>
+    <dt title={t('system.eccTip')}>{t('system.ecc')}</dt>
+    <dd>
+      {#if system.ecc.unreadable}
+        <StatusIcon level="unknown" /> {t('system.eccUnreadable')}
+      {:else if !system.ecc.detected}
+        {t('system.eccNotDetected')}
+        <div class="muted">{t('system.eccNotDetectedHint')}</div>
+      {:else}
+        <ul>
+          {#each system.ecc.controllers as c (c.name)}
+            <li>
+              <StatusIcon level={eccLevel(c)} /> {c.name}: {counts(c)}
+              {#each modulesToName(c) as m (m.name)}
+                <div class="muted">{m.label || m.name}: {counts(m)}</div>
+              {/each}
+            </li>
+          {/each}
+        </ul>
+      {/if}
+    </dd>
+  </div>
 </dl>
 
 <style>
@@ -61,6 +89,12 @@
   dd {
     margin: 0;
     overflow-wrap: anywhere;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
 
   .muted {

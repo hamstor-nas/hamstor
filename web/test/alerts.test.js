@@ -34,6 +34,7 @@ const shown = (alert, event) => html(alert, event).replace(/<\/div>/g, ' ').repl
 const pool = { type: 'pool_state', object: 'tank', reasons: [{ code: 'pool_state', params: { state: 'DEGRADED' } }] };
 const drive = (...reasons) => ({ type: 'drive_health', object: 'sda', model: 'Model X', reasons });
 const sectors = (value) => ({ code: 'reallocated_sectors', params: { value } });
+const memory = (count) => ({ type: 'memory_errors', object: 'mc0', reasons: [{ code: 'memory_uncorrectable', params: { count } }] });
 const snapshot = { type: 'snapshot_missing', object: 'tank/a', reasons: [{ code: 'snapshot_failed', params: { message: 'out of space' } }] };
 
 test('an alert reads as in the mail', () => {
@@ -47,6 +48,9 @@ test('an alert reads as in the mail', () => {
       'Laufwerk sda hat 2 S.M.A.R.T.-Probleme (Model X) 8 umgelagerte Sektoren. Die S.M.A.R.T.-Gesamtbewertung des Laufwerks ist FEHLGESCHLAGEN.'],
     [snapshot, undefined, 'Automatic snapshot of tank/a failed Failed: out of space', 'Automatischer Snapshot von tank/a fehlgeschlagen Fehlgeschlagen: out of space'],
     [snapshot, 'cleared', 'Automatic snapshots of tank/a work again', 'Automatische Snapshots von tank/a funktionieren wieder'],
+    [memory('1'), undefined, 'Memory controller mc0 reports 1 uncorrectable error 1 uncorrectable memory error since the system started. Data in memory may have been damaged: check the memory modules, then run a scrub of the pools.',
+      'Speichercontroller mc0 meldet 1 nicht korrigierbaren Fehler 1 nicht korrigierbarer Speicherfehler seit dem Start des Systems. Daten im Speicher können beschädigt sein: Speichermodule prüfen, danach einen Scrub der Pools starten.'],
+    [memory('3'), 'cleared', 'Memory controller mc0 reports no uncorrectable errors any more', 'Speichercontroller mc0 meldet keine nicht korrigierbaren Fehler mehr'],
   ]) {
     i18n.locale = 'en';
     assert.equal(shown(alert, event), wantEn);
@@ -58,4 +62,5 @@ test('an alert reads as in the mail', () => {
 
 test('the name in the phrase is the link', () => {
   assert.match(html(pool), /Pool <a href="[^"]*tank">tank<\/a> is DEGRADED/);
+  assert.match(html(memory('2')), /Memory controller <a href="#\/dashboard">mc0<\/a> reports 2 uncorrectable errors/);
 });

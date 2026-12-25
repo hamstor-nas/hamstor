@@ -77,7 +77,7 @@ internal/shares/     shares module: hamstor.conf, the line in smb.conf, GET /api
 internal/nfs/        NFS server programs: nfsconf, exportfs, service state, /proc/fs/nfsd, other export files
 internal/sysexec/   command runner used by all modules: absolute path, fixed args, no shell, timeout
 internal/server/    HTTP handlers: /api/... and the SPA with index.html fallback
-internal/sysinfo/    system values from /proc for the dashboard: GET /api/system
+internal/sysinfo/    system values from /proc and EDAC memory errors from /sys (read-only) for the dashboard: GET /api/system
 internal/tlscert/   self-signed TLS certificate, generated on first start
 internal/version/   version string, injected via -ldflags
 internal/zfs/       pools module: zpool runner, JSON parsing, root pool detection, GET /api/pools[/{name}]

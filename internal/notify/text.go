@@ -169,6 +169,8 @@ func (tr translator) body(m outMail, host string) string {
 			line("  " + tr.t("gone.pool"))
 		case it.Kind == KindGone && slices.Contains(policyTypes, c.Type):
 			line("  " + tr.t("gone.policy"))
+		case it.Kind == KindGone && c.Type == TypeMemoryErrors:
+			line("  " + tr.t("gone.memory"))
 		case it.Kind == KindGone:
 			line("  " + tr.t("gone.drive"))
 		default:

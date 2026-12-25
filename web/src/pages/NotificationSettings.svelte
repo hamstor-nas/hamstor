@@ -220,6 +220,10 @@
         <span>{t('notify.group.snapshots')}</span>
       </label>
       <label class="check wide">
+        <input type="checkbox" bind:checked={form.groups.memory} />
+        <span>{t('notify.group.memory')}</span>
+      </label>
+      <label class="check wide">
         <input type="checkbox" bind:checked={form.include_usb} />
         <span>{t('notify.usb')}</span>
       </label>

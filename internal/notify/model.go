@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 
-// Package notify watches pools, drives and automatic snapshots, keeps the list of active alerts
+// Package notify watches pools, drives, automatic snapshots and memory errors, keeps the list of active alerts
 // and an event log, and sends e-mail about alerts (docs/NOTIFICATIONS.md).
 //
 // The checks always run, so that the UI shows alerts also without a mail
@@ -37,6 +37,9 @@ const (
 	// PolicyInterval is the same for the snapshot policies; this only reads
 	// memory.
 	PolicyInterval = 60 * time.Second
+	// MemoryInterval is the same for the memory error counters of EDAC;
+	// this only reads a few files in /sys.
+	MemoryInterval = 60 * time.Second
 	// driveMaxAge is the maximum age of S.M.A.R.T. data for a check. It is
 	// below Debounce, so that an alert is confirmed by a second reading.
 	driveMaxAge = 20 * time.Second
@@ -66,6 +69,8 @@ const (
 	TypeSnapshotMissing   = "snapshot_missing"
 	TypeSnapshotRetention = "snapshot_retention"
 	TypeSnapshotOrphaned  = "snapshot_orphaned"
+	// A memory controller reports uncorrectable errors (EDAC).
+	TypeMemoryErrors = "memory_errors"
 )
 
 // Severities.
@@ -89,8 +94,8 @@ func (r Reason) id() string {
 type Alert struct {
 	Type     string `json:"type"`
 	Severity string `json:"severity"`
-	// Object is the name of the pool or dataset, or the kernel name of the
-	// drive.
+	// Object is the name of the pool or dataset, the kernel name of the
+	// drive, or the EDAC name of a memory controller (mc0).
 	Object  string    `json:"object"`
 	Model   string    `json:"model,omitempty"`
 	USB     bool      `json:"usb,omitempty"`
@@ -103,7 +108,8 @@ type Alert struct {
 type condition struct {
 	Alert
 	// Key identifies the object across reboots: the pool name, the ID of a
-	// snapshot policy, or a hash for drives, because kernel names can change.
+	// snapshot policy, the name of a memory controller, or a hash for
+	// drives, because kernel names can change.
 	Key string `json:"key"`
 	// SerialEnd (from driveid.Short), Places (the pools that use a drive)
 	// and Devices (those of a pool with a problem) are for the mail body only.

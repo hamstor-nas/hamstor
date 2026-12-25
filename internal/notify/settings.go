@@ -75,6 +75,7 @@ type Groups struct {
 	Drives          bool `json:"drives"`
 	SmartUnreadable bool `json:"smart_unreadable"`
 	Snapshots       bool `json:"snapshots"`
+	Memory          bool `json:"memory"`
 }
 
 // DefaultSettings are used until settings are saved.
@@ -84,7 +85,7 @@ func DefaultSettings() Settings {
 		Security:                  SecuritySTARTTLS,
 		Recipients:                []string{},
 		Language:                  "en",
-		Groups:                    Groups{Pools: true, Drives: true, SmartUnreadable: true, Snapshots: true},
+		Groups:                    Groups{Pools: true, Drives: true, SmartUnreadable: true, Snapshots: true, Memory: true},
 		ReminderHours:             24,
 		DriveCheckIntervalSeconds: 600,
 	}
