@@ -262,7 +262,7 @@ hamstor is published openly under AGPL-3.0-only. The tasks are ordered by whethe
   - [ ] DCO check by a bot (e.g. GitHub app "DCO"): a setting on GitHub that the maintainer makes by hand.
 - [ ] **Publish on GitHub:** The project is published on GitHub as a single initial commit, without the old history. Provide the release files (`.deb` package, checksum, minisign signatures) there and test the update path completely once. Beforehand, check that no internal data is in the repository (host names, IP addresses, credentials).
   - [x] Go module path set to `github.com/hamstor-nas/hamstor`: `go.mod`, imports and the `-ldflags` path in the `Makefile`.
-  - [x] Published on 2026-12-25 as a single initial commit.
+  - [x] Made public on 2026-12-25 (single initial commit, without the old history).
   - [x] Release 0.1.0 (tag `v0.1.0`) with the four files `hamstor_0.1.0_amd64.deb`, `hamstor_0.1.0_amd64.deb.buildinfo`, `SHA256SUMS` and `SHA256SUMS.minisig` (`docs/RELEASING.md`).
   - [x] Private vulnerability reporting is enabled on GitHub (Security tab), as `SECURITY.md` describes.
   - [ ] Test the update path completely once (install the older package, update with the newer one, check that the configuration is kept and the service runs). Stays open: it needs a second version.
