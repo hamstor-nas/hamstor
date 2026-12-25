@@ -317,14 +317,18 @@ The decisions below are made; nothing of it is implemented yet. P1 comes first.
 - **P3: Bug report:** Build a report and show its complete content before anything leaves the machine. Then offer it as a download and as a `mailto:` link to the public maintainer address; nothing is sent from the NAS. Anonymization works with a positive list: only fields known to be harmless are included, and no full serial numbers, by-id names, WWNs, IP addresses, host names, user names or share names. Drives are named as in notifications, with the same helper (`internal/driveid`; see "Serial numbers" under Drives and S.M.A.R.T.). The user takes and attaches screenshots by hand. Optional later: sending over the SMTP server that is already configured.
   - [x] Separate small item: a private channel for reporting security vulnerabilities (`SECURITY.md`; see also "Third-party contributions" under Open items). Done: `SECURITY.md` asks for private reports through GitHub's private vulnerability reporting (enabled) or by e-mail.
 - **P4: Dashboard charts:** CPU, RAM, network, disk I/O and the size of the ZFS ARC. The history is kept in a ring buffer in memory (some hours); there is no persistent long-term storage, which is the job of external tools such as Netdata or Grafana.
-- **P5: Process list** (last): read-only, with name, CPU and RAM only; no command lines, and processes cannot be ended.
+- **P5: Process list:** read-only, with name, CPU and RAM only; no command lines, and processes cannot be ended.
+- **P6: Log logins** (last): one line each in the application log (`journalctl -u hamstor`) for a successful login, a failed login, a logout and the end of a session (expired, or ended by the group re-check).
+  - A failed login is the same line for an unknown user and a wrong password, so that the log gives no hint whether an account exists, and it shows the source address (`auth.PeerIP`, never `X-Forwarded-For`).
+  - Never a password, session token or serial number.
+  - To decide when it is built: whether the user name belongs into the success line only. A failed attempt can carry a mistyped password in the user field, or names of accounts that do not exist.
+  - Described in `docs/AUTH.md`, which today says that individual attempts are not logged. The WARN at the start of a lockout stays as it is.
 
 ### Further points, without an order
 
 - **OAuth2 for SMTP sending** (e.g. Gmail, Microsoft 365): The user stores the client ID and client secret of their own app registration; the tool manages the tokens encrypted. The effort is significantly higher than with password login; provider and flow are defined at implementation time.
 - **Own log files** in addition to journald: files in `/var/log/hamstor` with rotation via logrotate, e.g. as a separate audit log.
 - **Full log viewer** in the UI: audit and application log with search, filter and live tailing.
-- **Log logins:** Successful and failed logins with user and source IP, logouts, session expiry.
 - **Log executed system commands:** Every call of `zpool`, `zfs`, `smartctl`, `useradd` etc. with arguments and exit code, without passwords.
 - **More for datasets:** rename, mount and unmount, create and change volumes (zvols), user and group quotas. Until then, use the `zfs` command. Encryption, send/receive and NFS have their own entries.
 - **More for snapshots:** roll back to an older snapshot (it destroys the newer ones, so the dialog has to list them), recursive snapshots, hold and release, clone and promote, bookmarks, send/receive and replication (see also the replication entry). Until then, use the `zfs` command.
