@@ -6,7 +6,7 @@ Thank you for your interest in hamstor. This file explains how to report bugs an
 
 Open an issue on GitHub and include:
 
-- the hamstor version (shown in the web interface, or `dpkg -s hamstor`);
+- the hamstor version (shown on the dashboard under "System", or `dpkg -s hamstor`);
 - the Debian release (`/etc/debian_version`);
 - the steps that lead to the problem, what you expected and what happened instead;
 - the relevant log lines (`journalctl -u hamstor`, see [Service and logs](https://github.com/hamstor-nas/hamstor/blob/main/docs/INSTALL.md#service-and-logs)) and, if useful, screenshots.
