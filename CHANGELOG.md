@@ -6,6 +6,7 @@ All notable changes to hamstor are documented in this file. The format is based 
 
 ### Development
 - `make linkcheck` (part of `make lint`) checks the links in all tracked Markdown files offline: files, anchors with GitHub's heading slugs, and links to this repository on GitHub. It is a development tool in `tools/linkcheck` and not part of the package.
+- `packaging/release/build-in-container.sh` reuses an existing build image unless `HAMSTOR_REFRESH=1` is set, so that a second build gets the same `build_image_id`, and logs the ID of the image it uses.
 
 ## [0.1.0] - 2026-12-25
 

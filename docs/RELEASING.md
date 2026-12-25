@@ -91,7 +91,7 @@ Rotate the key if it may be compromised (key file or backup lost or stolen, pass
 
    It refuses a tree with changes or untracked files, a tag that is not annotated or not `vMAJOR.MINOR.PATCH`, and the placeholder key. It clones HEAD, runs the Go and frontend tests and builds `dist/hamstor_0.1.0_amd64.deb` and `dist/hamstor_0.1.0_amd64.deb.buildinfo` (see [What the build does](#what-the-build-does)).
 
-   Optional: run it a second time without `HAMSTOR_REFRESH`; the SHA-256 of the package must be the same as in the `.buildinfo` file.
+   Optional: run it a second time without `HAMSTOR_REFRESH`; the SHA-256 of the package must be the same as in the `.buildinfo` file. The second run reuses the build image of the first (it does not run `podman build` while the image exists), so `build_image_id` stays the same; the log shows which image ID is used.
 
 4. **Lintian:** `lintian -EvIL +pedantic dist/hamstor_0.1.0_amd64.deb` must show nothing but the known notes (see [Lintian](#lintian)).
 
@@ -132,7 +132,7 @@ Rotate the key if it may be compromised (key file or backup lost or stolen, pass
 `build-in-container.sh`:
 
 1. builds only the committed HEAD: it clones the repository (with its tags) into `dist/container/src`; uncommitted changes are never part of a package (for development builds it warns about them);
-2. builds the image `localhost/hamstor-build:trixie` from `Containerfile` (base image `docker.io/library/debian:trixie`, override with `HAMSTOR_BASE_IMAGE`; Debian packages: `golang-go`, `nodejs`, `npm`, `gcc`, `libc6-dev`, `libpam0g-dev`, `make`, `git`, `binutils`, `xz-utils`, `ca-certificates`, `tzdata`);
+2. builds the image `localhost/hamstor-build:trixie` from `Containerfile` if it does not exist yet or `HAMSTOR_REFRESH=1` is set, and otherwise uses the existing one as it is (base image `docker.io/library/debian:trixie`, override with `HAMSTOR_BASE_IMAGE`; Debian packages: `golang-go`, `nodejs`, `npm`, `gcc`, `libc6-dev`, `libpam0g-dev`, `make`, `git`, `binutils`, `xz-utils`, `ca-certificates`, `tzdata`);
 3. fetches the npm packages with `npm ci`, pinned by `web/package-lock.json`;
 4. runs `make test` and `make deb` with `--network=none`, `SOURCE_DATE_EPOCH` set to the commit time, `TZ=UTC`, `GOTOOLCHAIN=local` (no Go download) and `GOFLAGS=-mod=readonly`;
 5. copies the package to `dist/` and writes the `.buildinfo` file: SHA-256, commit, tag, `SOURCE_DATE_EPOCH`, base image and its digest, build image ID, and the versions of Go, Node.js, npm and the build packages.

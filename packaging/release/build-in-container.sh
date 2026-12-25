@@ -69,12 +69,17 @@ if [ -n "$tag" ] && [ "$version" != "${tag#v}" ]; then
 fi
 echo "package version $version, SOURCE_DATE_EPOCH=$epoch"
 
-# Build image (network).
+# Build image (network). Without HAMSTOR_REFRESH an existing image is used
+# as it is: podman build could pick older cached layers and give another
+# image than the one of the previous build.
 if [ "${HAMSTOR_REFRESH:-}" = 1 ]; then
 	podman build --pull=always --no-cache --build-arg "BASE=$BASE" -t "$IMAGE" -f packaging/release/Containerfile packaging/release
+elif podman image exists "$IMAGE"; then
+	echo "build image $IMAGE exists; not building it again (HAMSTOR_REFRESH=1 does)"
 else
 	podman build --pull=missing --build-arg "BASE=$BASE" -t "$IMAGE" -f packaging/release/Containerfile packaging/release
 fi
+echo "build image $IMAGE, id $(podman image inspect --format '{{.Id}}' "$IMAGE")"
 
 run() {
 	podman run --rm --volume "$top/$SRC:/src:Z" --workdir /src \
