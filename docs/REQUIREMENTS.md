@@ -299,6 +299,8 @@ hamstor is published openly under AGPL-3.0-only. The tasks are ordered by whethe
 - [ ] **SMB shares with real Windows and macOS clients.** Only `smbclient` and the Linux kernel client have been tested (encryption, signing, refused guest and old protocols). Test access, passwords and locking from Windows 10/11 and a current macOS.
   - [ ] Windows 10 and Windows 11: the maintainer tests them with real clients; the results go into the known limitations in `CHANGELOG.md`.
 - [ ] **nmbd keeps running after "Set up…" (polish, not blocking).** hamstor disables NetBIOS (`disable netbios = yes`), but Debian's `nmbd` service stays enabled and running. **Decided:** hamstor does not stop or disable it by itself, because it did not set the service up. With `disable netbios = yes`, `nmbd` listens on nothing (verified on the physical test machine: no sockets on UDP 137/138), so there is no security effect. To do: the setup page and `docs/SHARES.md` show `systemctl disable --now nmbd` as an optional hint.
+  - [x] `docs/SHARES.md` (section "Network") and `docs/INSTALL.md` give the optional hint.
+  - [ ] The setup page does not show it yet.
 - [ ] **Values that are not read yet:** TRIM support, SCT ERC (timeouts for reading and writing), ATA security state, APM level, lowest and highest lifetime temperature (a minimum of 0 is not a measured value) from smartctl; `msgid`, `moreinfo` and `errlist` from `zpool status` (`errlist` only comes with `-v` and can contain `<metadata>:<0x0>`, which is not a file).
 
 ## Future extensions

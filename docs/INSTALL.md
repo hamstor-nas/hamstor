@@ -68,7 +68,7 @@ apt installs the dependencies (`libc6`, `libpam0g`, `libpam-runtime`, `passwd`) 
 apt install samba
 ```
 
-The package only suggests `samba`, so a normal installation of hamstor does not install it, and hamstor never installs, enables or starts it by itself. Debian starts Samba right after its installation with its own settings: ports 139 and 445 are open, and home directories are shared for users with a Samba password (there are none at first). So open the **Shares** page right afterwards and choose "Set up…". See [SHARES.md](SHARES.md).
+The package only suggests `samba`, so a normal installation of hamstor does not install it, and hamstor never installs, enables or starts it by itself. Debian starts Samba right after its installation with its own settings: ports 139 and 445 are open, and home directories are shared for users with a Samba password (there are none at first). So open the **Shares** page right afterwards and choose "Set up…". See [SHARES.md](SHARES.md). The NetBIOS service `nmbd`, which the package enables, is not needed after that; turning it off is optional and hamstor leaves it enabled (see [SHARES.md](SHARES.md#network)).
 
 **For network shares (NFS)** install the NFS server yourself, when you want to use it:
 
