@@ -257,7 +257,7 @@ sed -i '\#^[[:space:]]*include = /etc/samba/hamstor.conf#d' /etc/samba/smb.conf
 testparm -s >/dev/null && systemctl restart smbd && rm /etc/samba/hamstor.conf && rm -f /etc/samba/smb.conf.hamstor-*
 ```
 
-The files `smb.conf.hamstor-<UTC time>` are the copies hamstor made before it added the line. Afterwards `smbclient //<server>/<old share> -U <user>` fails with `NT_STATUS_BAD_NETWORK_NAME`.
+Afterwards `smbclient //<server>/<old share> -U <user>` fails with `NT_STATUS_BAD_NETWORK_NAME`.
 
 Then Debian's defaults apply again, and hamstor's hardening (SMB 3 only, signing, encryption, no guests) is gone for any other use of Samba. `[homes]`, `[printers]` and `[print$]` come back; `[homes]` only works for a user with a Samba password **and** an existing home directory (users from hamstor have none). `map to guest = Bad User` stays, so a wrong user name becomes a guest session (hence `BAD_NETWORK_NAME` above, not `LOGON_FAILURE`); since `guest ok = no` is the default, a guest cannot open anything. If you no longer use Samba, stop it with `systemctl disable --now smbd`.
 

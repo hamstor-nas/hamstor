@@ -4,7 +4,7 @@ All notable changes to hamstor are documented in this file. The format is based 
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-20
+## [0.1.0] - 2026-12-25
 
 First public release. "Changed" and "Fixed" describe changes during the development before it.
 
