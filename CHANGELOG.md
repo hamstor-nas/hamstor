@@ -4,6 +4,9 @@ All notable changes to hamstor are documented in this file. The format is based 
 
 ## [Unreleased]
 
+### Development
+- `make linkcheck` (part of `make lint`) checks the links in all tracked Markdown files offline: files, anchors with GitHub's heading slugs, and links to this repository on GitHub. It is a development tool in `tools/linkcheck` and not part of the package.
+
 ## [0.1.0] - 2026-12-25
 
 First public release. "Changed" and "Fixed" describe changes during the development before it.

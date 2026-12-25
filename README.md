@@ -37,7 +37,8 @@ Tested with Go 1.24.4, Node.js 20.19.2, npm 9.2.0, gcc 14.2 and libpam0g-dev 1.7
 |---|---|
 | `make build` | Builds the frontend (`web/dist`) and the binary `bin/hamstor` with the frontend embedded |
 | `make test` | Runs the Go tests and the tests of the frontend logic |
-| `make lint` | Runs `gofmt`, `go vet` and `svelte-check` |
+| `make lint` | Runs `gofmt`, `go vet`, `svelte-check` and `make linkcheck` |
+| `make linkcheck` | Checks the links and anchors in the tracked Markdown files, offline |
 | `make run` | Builds and starts hamstor on `https://localhost:8443` |
 | `make deb` | Builds the Debian package `dist/hamstor_<version>_amd64.deb` (see [docs/INSTALL.md](https://github.com/hamstor-nas/hamstor/blob/main/docs/INSTALL.md)) |
 | `make clean` | Removes build output, `node_modules` and the local run directory |

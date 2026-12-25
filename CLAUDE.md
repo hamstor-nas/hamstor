@@ -85,6 +85,7 @@ internal/zfs/       pools module: zpool runner, JSON parsing, root pool detectio
                     snapshots: GET /api/snapshots, POST /api/snapshots/{create,destroy,rollback}
                     automatic snapshots: scheduler, GET|PUT|DELETE /api/snapshot-policies[/{dataset}],
                     POST /api/snapshots/{adopt,destroy-unmanaged}
+tools/linkcheck/    link checker for the Markdown files (make linkcheck; not in the package)
 web/                Svelte + Vite + TypeScript frontend
 web/embed.go        go:embed of web/dist (package github.com/hamstor-nas/hamstor/web)
 web/src/components/ shared UI parts (sidebar, status icon, health badge, capacity bar, ...)
@@ -256,7 +257,8 @@ User-facing description: `docs/CONFIG.md`.
 
 - Go tests with the standard `testing` package, next to the code (`*_test.go`). `make test` runs them.
 - Frontend logic without UI is tested in `web/test/*.test.js` with node's own test runner (bundled by Vite, no test framework; new files are imported in `web/test/all.test.js`); `make test` runs these tests too.
-- `make lint` runs `gofmt`, `go vet` and `svelte-check` (TypeScript and Svelte checks).
+- `make lint` runs `gofmt`, `go vet`, `svelte-check` (TypeScript and Svelte checks) and `make linkcheck`.
+- `make linkcheck` checks the links in all tracked `*.md` files offline (`tools/linkcheck`): relative links to files, anchors with GitHub's slugs (a repeated heading gets `-1`, `-2`, ...), and links to `https://github.com/hamstor-nas/hamstor/blob/main/...`, which it maps to the local file. Other URLs are not checked.
 - The Go build embeds `web/dist`, so the frontend has to be built first; the Makefile takes care of that.
 - Go module path: `github.com/hamstor-nas/hamstor`.
 

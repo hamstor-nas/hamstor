@@ -42,7 +42,7 @@ WEB_DEPS := web/node_modules/.package-lock.json
 WEB_SRC  := $(shell find web/src -type f 2>/dev/null) \
             web/index.html web/vite.config.ts web/svelte.config.js web/tsconfig.json
 
-.PHONY: build test run clean lint web check-cgo deb
+.PHONY: build test run clean lint linkcheck web check-cgo deb
 
 build: check-cgo $(WEB_DIST)
 	$(GO_BUILD) -ldflags '$(LDFLAGS)' -o $(BIN) ./cmd/hamstor
@@ -57,11 +57,16 @@ test: check-cgo $(WEB_DIST)
 run: build
 	./$(BIN) --config-dir '$(RUN_CONFIG_DIR)' --state-dir '$(RUN_STATE_DIR)' $(if $(RUN_LISTEN),--listen '$(RUN_LISTEN)')
 
-lint: check-cgo $(WEB_DIST)
-	@unformatted="$$(gofmt -l cmd internal web/*.go)"; \
+lint: check-cgo $(WEB_DIST) linkcheck
+	@unformatted="$$(gofmt -l cmd internal tools web/*.go)"; \
 	if [ -n "$$unformatted" ]; then echo "gofmt needed:"; echo "$$unformatted"; exit 1; fi
 	$(GO) vet ./...
 	cd web && $(NPM) run check
+
+# Links in the tracked Markdown files: files, anchors and links to this
+# repository on GitHub, offline (tools/linkcheck; not part of the package).
+linkcheck:
+	$(GO) run ./tools/linkcheck
 
 # Debian package dist/hamstor_<version>_amd64.deb, built with dpkg-deb.
 deb: check-cgo $(WEB_DIST)
