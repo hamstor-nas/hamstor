@@ -24,7 +24,7 @@ Release packages are built in a clean Debian 13 container with `packaging/releas
 
 ## Verify the download
 
-Download the files of a release into one directory: `hamstor_<version>_amd64.deb`, `SHA256SUMS` and `SHA256SUMS.minisig`, and optionally `hamstor_<version>_amd64.deb.buildinfo`, which records how the package was built (commit, base image, tool versions). Take the public key `hamstor-minisign.pub` and the script `verify.sh` from the hamstor repository (`packaging/release/`), not from the same place as the download. Then:
+The files of a release are on the [releases page](https://github.com/hamstor-nas/hamstor/releases) (the first release, 0.1.0, is marked as a pre-release there). Download them into one directory: `hamstor_<version>_amd64.deb`, `SHA256SUMS` and `SHA256SUMS.minisig`, and optionally `hamstor_<version>_amd64.deb.buildinfo`, which records how the package was built (commit, base image, tool versions). Take the public key `hamstor-minisign.pub` and the script `verify.sh` from the hamstor repository (`packaging/release/`), not from the same place as the download. Then:
 
 ```sh
 apt install minisign

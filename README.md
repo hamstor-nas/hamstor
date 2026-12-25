@@ -59,6 +59,8 @@ The version is taken from `git describe` and injected at build time; set it expl
 
 For frontend work, `cd web && npm run dev` starts the Vite dev server with hot reload and forwards `/api` to a backend started with `make run`.
 
+Ready-made packages are on the [releases page](https://github.com/hamstor-nas/hamstor/releases); the first release, 0.1.0, is marked as a pre-release there, so it does not show up under "Releases" in the sidebar of the repository front page. The section [Verifying a release](https://github.com/hamstor-nas/hamstor/blob/main/README.md#verifying-a-release) tells how to check the download.
+
 ## Verifying a release
 
 Releases are signed with minisign. The hamstor public key has the key ID `E83DE8E472B20DA9`:
