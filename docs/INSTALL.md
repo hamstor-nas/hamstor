@@ -208,6 +208,8 @@ What hamstor manages but does not keep in these directories is backed up with th
 
 ## Uninstalling
 
+`apt remove` and `apt purge` delete the files of the package, this file included. Read this section before you run them; afterwards it is online at [https://github.com/hamstor-nas/hamstor/blob/main/docs/INSTALL.md#uninstalling](https://github.com/hamstor-nas/hamstor/blob/main/docs/INSTALL.md#uninstalling).
+
 ```sh
 apt remove hamstor    # remove the program; keep configuration and state
 apt purge hamstor     # remove the program, the configuration and the state
@@ -230,38 +232,86 @@ After `purge`, the snapshot policies, the mail settings with the encrypted passw
 
 ### What stays after a purge
 
-`apt purge` never deletes shares, exports, users, groups or snapshots, and never touches datasets or pools; it prints a reminder of this. **Shares and exports keep serving data** while hamstor is removed and afterwards, until you remove them as below. Remove only what you no longer need, as root, in this order.
+`apt purge` never deletes shares, exports, users, groups or snapshots, and never touches datasets or pools; it prints a reminder of this. **Shares and exports keep serving data** while hamstor is removed and afterwards, until you remove them with the steps below. Remove only what you no longer need, as root, in this order. Do one step at a time and compare the result with the line "Expected"; if it differs, stop and read the [notes](#notes-on-the-steps).
 
-The account list is deleted by the purge. Groups have no mark, so afterwards nothing shows which groups hamstor created: note them before you purge, from `cat /var/lib/hamstor/accounts.json`.
+Before the purge: the purge deletes the account list, and groups have no mark, so afterwards nothing shows which groups hamstor created. Note them first, from `cat /var/lib/hamstor/accounts.json`.
 
-**Users** (see [USERS.md](USERS.md)): users from hamstor carry the mark `hamstor=<16 characters>` at the end of the comment field. List them and the Samba entries first:
+#### 1. Users
+
+See [USERS.md](USERS.md).
+
+**1a.** List the users of hamstor (they carry the mark `hamstor=<16 characters>` at the end of the comment field) and the Samba entries, to decide which ones to remove:
 
 ```sh
 getent passwd | grep 'hamstor='
 pdbedit -L
 ```
 
-For each user you no longer need, remove the Samba entry first (`smbpasswd -x` needs the Linux account), then the account:
+Expected: the users of hamstor, each with the mark; `pdbedit -L` lists the users that have a Samba password.
+
+**1b.** For each user you no longer need, remove the Samba entry first, because `smbpasswd -x` needs the Linux account, then the account. Never add `-r` or `-f` to `userdel`:
 
 ```sh
 smbpasswd -x <user>
 userdel <user>
 ```
 
-`userdel` also removes the user's own group, unless another account uses it. Never add `-r` or `-f`. Afterwards `getent passwd <user>` and `getent group <user>` print nothing, and `pdbedit -L` no longer lists the user. Files are not deleted: they keep belonging to the number and have no owner name any more; a user created later with the same number would own them. Give them to somebody else first, e.g. `chown -R --from=<number> <other user> <directory>`. Delete the other groups you noted with `groupdel <group>`, and the login group with `groupdel hamstor-admin`, but only if nobody needs the login group any more.
+Expected: no error message.
 
-**Samba shares** (see [SHARES.md](SHARES.md)): remove the line of hamstor (`include = /etc/samba/hamstor.conf`, the only line it added) from `/etc/samba/smb.conf` and check the result with `testparm`. Samba is restarted and `hamstor.conf` removed only if `testparm` succeeds, and the copies `smb.conf.hamstor-<UTC time>` are deleted only if the check and the restart succeeded. If the check fails, nothing else happens: run `testparm -s` again and read its messages. The copies are then the way back: hamstor made them right before it added its line, so they do not contain it, but they also lack changes made to `smb.conf` later. To use one, copy it over the file: `cp /etc/samba/smb.conf.hamstor-<UTC time> /etc/samba/smb.conf`.
+**1c.** Check that the user is gone:
+
+```sh
+getent passwd <user>
+getent group <user>
+pdbedit -L
+```
+
+Expected: the two `getent` commands print nothing, and `pdbedit -L` no longer lists the user.
+
+**1d.** Delete the groups you noted before the purge, and the login group `hamstor-admin`, but only if nobody needs the login group any more:
+
+```sh
+groupdel <group>
+groupdel hamstor-admin
+```
+
+Expected: no error message.
+
+#### 2. Samba shares
+
+See [SHARES.md](SHARES.md).
+
+**2a.** Remove the line of hamstor (`include = /etc/samba/hamstor.conf`, the only line it added) from `smb.conf`, so that Samba no longer reads the shares of hamstor, and check that it is gone:
 
 ```sh
 sed -i '\#^[[:space:]]*include = /etc/samba/hamstor.conf#d' /etc/samba/smb.conf
-testparm -s >/dev/null && systemctl restart smbd && rm /etc/samba/hamstor.conf && rm -f /etc/samba/smb.conf.hamstor-*
+grep hamstor /etc/samba/smb.conf
 ```
 
-Afterwards `smbclient //<server>/<old share> -U <user>` fails with `NT_STATUS_BAD_NETWORK_NAME`.
+Expected: `grep` prints nothing.
 
-Then Debian's defaults apply again, and hamstor's hardening (SMB 3 only, signing, encryption, no guests) is gone for any other use of Samba. `[homes]`, `[printers]` and `[print$]` come back; `[homes]` only works for a user with a Samba password **and** an existing home directory (users from hamstor have none). `map to guest = Bad User` stays, so a wrong user name becomes a guest session (hence `BAD_NETWORK_NAME` above, not `LOGON_FAILURE`); since `guest ok = no` is the default, a guest cannot open anything. If you no longer use Samba, stop it with `systemctl disable --now smbd`.
+**2b.** Check the configuration with `testparm`; only if that succeeds, restart Samba and delete `hamstor.conf`, and only if that succeeds, too, delete the copies `smb.conf.hamstor-<UTC time>`, which are the way back if something fails:
 
-**NFS exports** (see [NFS.md](NFS.md)): see first what hamstor exported, then remove both of its files:
+```sh
+testparm -s >/dev/null && systemctl restart smbd && rm /etc/samba/hamstor.conf && rm -f /etc/samba/smb.conf.hamstor-*
+ls /etc/samba
+```
+
+Expected: neither `hamstor.conf` nor `smb.conf.hamstor-<UTC time>` in the list. If they are still there, the check or the restart failed: see the [notes](#notes-on-the-steps).
+
+**2c.** Check from a client that the old shares are gone:
+
+```sh
+smbclient //<server>/<old share> -U <user>
+```
+
+Expected: `NT_STATUS_BAD_NETWORK_NAME`.
+
+#### 3. NFS exports
+
+See [NFS.md](NFS.md).
+
+**3a.** See what hamstor exported, then remove both of its files and reload the exports, so that nothing of hamstor is exported any more:
 
 ```sh
 cat /etc/exports.d/hamstor.exports
@@ -269,42 +319,68 @@ rm /etc/exports.d/hamstor.exports /etc/nfs.conf.d/hamstor.conf
 exportfs -ra
 ```
 
-Copies named `<file>.hamstor-<UTC time>` next to them can be deleted. Without `/etc/nfs.conf.d/hamstor.conf`, Debian's defaults apply at the next start of the server: NFSv3 is on again, and it needs rpcbind. The setup of hamstor masked rpcbind and rpc.statd, so **the server does not start until they are unmasked** (`rpc.nfsd: unable to set any sockets for nfsd`). Then choose one:
+Expected: `cat` shows the exports of hamstor; the other two commands print no error.
 
-- **Keep the NFS server** (with exports of your own): check what is masked, unmask it, restart the server and check the versions:
+Without `/etc/nfs.conf.d/hamstor.conf`, Debian's defaults apply at the next start of the server: NFSv3 is on again, and it needs rpcbind. The setup of hamstor masked rpcbind and rpc.statd, so **the server does not start until they are unmasked**. Then do **either** 3b **or** 3c.
 
-  ```sh
-  systemctl list-unit-files 'rpcbind*' 'rpc-statd*'
-  systemctl unmask rpcbind.service rpcbind.socket rpc-statd.service
-  systemctl restart nfs-server.service
-  cat /proc/fs/nfsd/versions
-  ```
+**3b. Keep the NFS server** (with exports of your own): check what is masked, unmask it, restart the server and check the versions:
 
-  The last command shows `+3 +4 +4.1 +4.2`. `rpc-statd-notify.service` and `rpcbind.target` are listed as `static`; there is nothing to do for them.
+```sh
+systemctl list-unit-files 'rpcbind*' 'rpc-statd*'
+systemctl unmask rpcbind.service rpcbind.socket rpc-statd.service
+systemctl restart nfs-server.service
+cat /proc/fs/nfsd/versions
+```
 
-- **No NFS any more:** stop the server and leave rpcbind and rpc.statd masked:
+Expected: the list shows which units are `masked`; `rpc-statd-notify.service` and `rpcbind.target` are `static`, there is nothing to do for them. The last command shows `+3 +4 +4.1 +4.2`.
 
-  ```sh
-  systemctl disable --now nfs-server.service
-  ```
+**3c. No NFS any more:** stop the server, keep it from starting at boot, leave rpcbind and rpc.statd masked, and check:
 
-The message `nfsdctl: lockd configuration failure` in the journal also appears when the server works; it is harmless.
+```sh
+systemctl disable --now nfs-server.service
+exportfs -v
+systemctl is-active nfs-server.service
+systemctl is-enabled nfs-server.service
+systemctl is-enabled rpcbind.socket
+```
 
-**Automatic snapshots** (see [ZFS.md](ZFS.md#automatic-snapshots)): their names start with `hamstor-auto-`, and they carry the ZFS property `org.hamstor:auto`. Nothing creates or deletes them any more. Snapshots with other names stay. Write the list of one pool to a file of your own and count it:
+Expected: `exportfs -v` prints nothing, then `inactive`, `disabled` and `masked`.
+
+#### 4. Stop Samba (optional)
+
+If you no longer use Samba for anything else, stop it and keep it from starting at boot:
+
+```sh
+systemctl disable --now smbd
+systemctl is-active smbd
+systemctl is-enabled smbd
+```
+
+Expected: `inactive` and `disabled`.
+
+#### 5. Automatic snapshots
+
+See [ZFS.md](ZFS.md#automatic-snapshots). Do 5a to 5c for each pool. Never use `-r`, `-R` or a range with `%` with `zfs destroy`: they destroy more than one snapshot.
+
+**5a.** Nothing creates or deletes the automatic snapshots any more. Write the list of one pool (names starting with `hamstor-auto-`, with the ZFS property `org.hamstor:auto`) to a file of your own and count it:
 
 ```sh
 zfs get -H -s local -t snapshot -o name,value org.hamstor:auto -r <pool> | awk -F'\t' '$1 ~ /@hamstor-auto-/ {print $1}' > /root/hamstor-auto-snapshots.txt
 wc -l < /root/hamstor-auto-snapshots.txt
 ```
 
-Look at the list. Then do a dry run of the first one, and one of all of them; the count it prints must be the same as above:
+Expected: the number of automatic snapshots of the pool. Look at the list in the file before you go on.
+
+**5b.** Do a dry run of the first one, and one of all of them, to see what would be destroyed:
 
 ```sh
 zfs destroy -nv "$(head -n 1 /root/hamstor-auto-snapshots.txt)"
 while IFS= read -r s; do zfs destroy -nv "$s"; done < /root/hamstor-auto-snapshots.txt | grep -c '^would destroy'
 ```
 
-Then destroy them, one snapshot per call, check what is left, and remove the file:
+Expected: the first command shows `would destroy` with the first name of the list; the second prints the same number as 5a.
+
+**5c.** Destroy them, one snapshot per call, check what is left, and remove the file:
 
 ```sh
 while IFS= read -r s; do zfs destroy "$s"; done < /root/hamstor-auto-snapshots.txt
@@ -312,4 +388,12 @@ zfs list -t snapshot -r <pool>
 rm /root/hamstor-auto-snapshots.txt
 ```
 
-Never use `-r`, `-R` or a range with `%`: they destroy more than one snapshot. Manual snapshots, datasets and pools are never touched by hamstor.
+Expected: no error message, and no snapshot whose name starts with `hamstor-auto-` in the list. Snapshots with other names stay.
+
+#### Notes on the steps
+
+- **Users (1):** `userdel` also removes the user's own group, unless another account uses it. Files are not deleted: they keep belonging to the number and have no owner name any more; a user created later with the same number would own them. Give them to somebody else first, e.g. `chown -R --from=<number> <other user> <directory>`.
+- **Samba check failed (2b):** if `testparm` fails, nothing else happens: run `testparm -s` again and read its messages. The copies `smb.conf.hamstor-<UTC time>` are then the way back: hamstor made them right before it added its line, so they do not contain it, but they also lack changes made to `smb.conf` later. To use one, copy it over the file: `cp /etc/samba/smb.conf.hamstor-<UTC time> /etc/samba/smb.conf`.
+- **Samba afterwards (2):** Debian's defaults apply again, and hamstor's hardening (SMB 3 only, signing, encryption, no guests) is gone for any other use of Samba. `[homes]`, `[printers]` and `[print$]` come back; `[homes]` only works for a user with a Samba password **and** an existing home directory (users from hamstor have none). `map to guest = Bad User` stays, so a wrong user name becomes a guest session (hence `BAD_NETWORK_NAME` in 2c, not `LOGON_FAILURE`); since `guest ok = no` is the default, a guest cannot open anything.
+- **NFS (3):** copies named `<file>.hamstor-<UTC time>` next to the two files can be deleted. While rpcbind is masked, the server fails to start with `rpc.nfsd: unable to set any sockets for nfsd`. The message `nfsdctl: lockd configuration failure` in the journal also appears when the server works; it is harmless.
+- **Snapshots (5):** manual snapshots, datasets and pools are never touched by hamstor.
