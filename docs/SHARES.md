@@ -19,6 +19,13 @@ The page **Shares** makes ZFS datasets available in the network over SMB, for Wi
 
 A NAS does not show up by itself in the network view of Windows; enter its name or address.
 
+### Notes for Windows
+
+- Connect by name or address, e.g. `\\nas\media`. If the Windows account has another name or password than the user on the NAS, choose "Connect using different credentials" and enter the user of hamstor and its SMB password.
+- Windows uses only one account per server at a time. To change to another one, close the open connections first. `net use * /delete` closes **all** network connections of the Windows user, also those to other servers.
+- Windows itself removes spaces at the beginning and dots at the end of a file name, also on local disks.
+- A file name can have at most 255 **bytes** (in UTF-8), not 255 characters. That is about 127 umlauts or ß, or about 63 emoji. Windows refuses a longer one with a message that the name is invalid or too long.
+
 ## What hamstor changes in Samba
 
 | File | What |
@@ -62,7 +69,7 @@ It also stays when hamstor is removed or purged, so the shares keep working. To 
 | `server smb encrypt` | `desired` | Clients that can encrypt do so by themselves; others still connect, signed. See [Encryption](#encryption). |
 | `ntlm auth` | `ntlmv2-only` | No NTLMv1 and no LANMAN, which can be broken. Also the default, but `smb.conf` could change it. |
 | `map to guest` | `never` | A wrong name or password is refused, never turned into a guest. |
-| `restrict anonymous` | `2` | No list of shares or users without signing in. |
+| `restrict anonymous` | `2` | No list of shares or users without signing in. `smbclient -N -L` can still show "Anonymous login successful": only the session is set up, then the access to `IPC$` is refused (`NT_STATUS_ACCESS_DENIED`) and there is no list. |
 | `usershare max shares`, `usershare allow guests` | `0`, `no` | Users cannot create shares by themselves. |
 | `smb ports`, `disable netbios` | `445`, `yes` | Only one port, no NetBIOS names. |
 | `server role`, `passdb backend` | `standalone server`, `tdbsam` | Users and passwords are on this system only. |
@@ -74,6 +81,8 @@ It also stays when hamstor is removed or purged, so the shares keep working. To 
 ### Encryption
 
 With `server smb encrypt = desired`, Samba encrypts every connection of a client that can do it, without any setting on the client: Windows 8 and newer, macOS and Linux with SMB 3. A client that cannot still connects; its connection is signed, so nobody can change it, but it can be read along.
+
+On Windows, `Get-SmbConnection` shows `Signed: False` for an encrypted connection. This is normal: the encryption protects the messages against changes, too. `smbstatus` on the NAS shows both encryption and signing.
 
 To let in only clients that encrypt, add this to `[global]` in `/etc/samba/smb.conf`, **after** the line of hamstor, and restart Samba:
 
@@ -180,7 +189,7 @@ Samba stores the password as an NT hash, which is equivalent to the password for
 
 The shares need **TCP port 445**. hamstor does not change the firewall. Do not make the port reachable from the internet; use a VPN. Ports 137 to 139 are not used once Samba is set up.
 
-**nmbd** (the NetBIOS name service, UDP ports 137 and 138) is not needed for the shares of hamstor: its settings allow only SMB 3 (`server min protocol = SMB3_00`) on TCP port 445 and turn NetBIOS off (`disable netbios = yes`), and clients connect by name or address. The Debian package `samba` enables `nmbd`, so it may still show as running; with these settings it does not listen on ports 137 and 138 (seen on Debian 13 with Samba 4.22). hamstor never enables, disables or stops `nmbd`; "Set up…" only restarts it if it is running already (`systemctl try-restart nmbd.service`), so that it reads the new settings. Turning it off is **optional**, if you do not need NetBIOS name browsing (the dialog "Set up…" says so, too):
+**nmbd** (the NetBIOS name service, UDP ports 137 and 138) is not needed for the shares of hamstor: its settings allow only SMB 3 (`server min protocol = SMB3_00`) on TCP port 445 and turn NetBIOS off (`disable netbios = yes`), and clients connect by name or address. The Debian package `samba` enables `nmbd`, so it may still show as running; with these settings it does not listen on ports 137 and 138 (seen on Debian 13 with Samba 4.22, also while the shares were in use). hamstor never enables, disables or stops `nmbd`; "Set up…" only restarts it if it is running already (`systemctl try-restart nmbd.service`), so that it reads the new settings. Turning it off is **optional**, if you do not need NetBIOS name browsing (the dialog "Set up…" says so, too):
 
 ```sh
 systemctl disable --now nmbd
@@ -210,6 +219,33 @@ All endpoints need a session; `POST` also the CSRF header (see [`AUTH.md`](AUTH.
 | `POST /api/accounts/users/{smb-password,smb-disable,smb-enable}` | `name`, and `password` for the first |
 
 With `"dry_run": true` nothing is changed and the answer is the preview. Otherwise `"confirm": true` is needed, for deleting also the name again in `confirm_name`.
+
+## Tested clients
+
+Tested on 2026-12-29 with the released package 0.1.0 on Debian 13 with Samba 4.22: a ZFS dataset as a share, a user with an SMB password, clients connected by IP address over a network with 1 Gbit/s.
+
+| Client | SMB dialect | Encryption | Result |
+|---|---|---|---|
+| Windows 11 Pro N 24H2 (build 26100.9711) | 3.1.1 | on: AES-128-GCM, signing AES-128-CMAC (`smbstatus`) | OK |
+| Windows 10 Pro 22H2 (build 19045.6456) | 3.1.1 | on (algorithm not recorded) | OK |
+
+On both, unless noted otherwise:
+
+- **Files:** signing in with "Connect using different credentials"; creating, renaming, copying and deleting files and folders; editing and saving a text file.
+- **Large file:** an ISO image of about 6 GB, copied to the share and back, with about 112 to 113 MB/s (the limit of the 1 Gbit/s network) and the same SHA-256 before and after.
+- **File names:** umlauts, ß, spaces, special characters and a name of 231 characters. A name of 150 umlauts (300 bytes) is refused, see [Notes for Windows](#notes-for-windows).
+- **Refused access:** a wrong password and an unknown user get the same message; no guest access; `net view` without signing in gets "Access denied" (system error 5) and no list of shares. A user who is not named in the share is refused (tested with Windows 10 only).
+- **Restart of the server** while the drive was connected: access works again afterwards without any action.
+
+**Not tested:**
+
+- macOS,
+- Linux clients with a mounted share (`cifs`) in this test,
+- Windows Home editions, Windows Server and Windows older than 10,
+- Windows 10 before version 1607, which would use AES-CCM,
+- shares used by several users at the same time.
+
+NFS has not been tested with real clients either, see [`NFS.md`](NFS.md#tested).
 
 ## Not included yet
 
