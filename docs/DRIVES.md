@@ -129,6 +129,14 @@ Two WD HDDs and a Samsung T7 (NVMe) were read over USB without problems:
 - **"Warning: This result is based on an Attribute check."** One HDD returns this message with exit status 0. smartctl could not get the drive's own overall assessment and derived "passed" from the attribute thresholds. It is no error: the data counts, and the message is shown on the detail page.
 - **Wrong device type:** the T7 asked with `-d sat` answers with exit status 2, no data and no message. On its own this is a "Read error"; hamstor then asks once more without `-d` and gets the data. This does not happen with the type from the scan.
 
+### SATA drives behind an HBA
+
+Tested with two SATA hard disks behind an LSI SAS2008 HBA with IT firmware:
+
+- They work like directly attached drives: S.M.A.R.T. attributes, temperature, power-on hours and the self-test log are shown, and pools use their `wwn-` names under `/dev/disk/by-id/`. `lsblk` lists their transport as `sas`.
+- **A drive that is unplugged is not listed** on the Drives page, because the device is gone. If it belongs to a pool, the alert of the pool is the only sign.
+- An HBA with **RAID firmware** is not tested; it may hide the drives.
+
 ### `-n standby`
 
 - **Asleep:** an HDD put to sleep with `hdparm -y` answers with exit status 2 and the message "Device is in STANDBY mode", without any data. hamstor shows "Asleep" and does not ask again before the cache expires; every query has `-n standby`.

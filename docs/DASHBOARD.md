@@ -57,6 +57,8 @@ The Linux kernel reports the errors that ECC memory found through its EDAC drive
 - **Uncorrectable errors** mean that data in memory was damaged. They raise a notification (see [NOTIFICATIONS.md](NOTIFICATIONS.md#what-is-watched)).
 - **"ECC not detected"** means that the kernel reports no memory controller with error counters. It does not mean that the memory has no ECC: the EDAC driver for the board may not be loaded, and a virtual machine shows nothing either. hamstor never says "no ECC" or "not supported". Whether the board reports ECC memory can be checked with `dmidecode -t memory` ("Error Correction Type"); hamstor does not run it.
 
+Seen on real hardware (Xeon E3-1230 V2, Debian 13): the kernel loaded the EDAC driver for this CPU generation (`ie31200_edac`) by itself. It exposes `csrow*` and `rank*` directories, no `dimm*`.
+
 ## Not yet included
 
 The history charts (CPU load, memory, temperatures) from the requirements.
