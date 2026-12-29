@@ -112,9 +112,8 @@ The first version comprises five modules. The detail points describe the scope o
   - [x] Decided: there, a drive is named by its kernel name and position, and at most by the last 4 characters of the serial number (`...A1B2`); nothing of it if it has fewer than 8 letters and digits. One helper does this for all of them (`internal/driveid`). Implemented for notifications (`docs/NOTIFICATIONS.md`) and for messages in the logs.
 - S.M.A.R.T. attributes and overall assessment per drive
 - **Status (version 0.1, step 6):** drive list, S.M.A.R.T. health and pool assignment are implemented (`docs/DRIVES.md`). Decided: the health state already uses the temperature limits per drive type from "Events and behavior" (HDD 45/55 °C, SATA SSD 60/70 °C, NVMe 70/80 °C or the drive's own limits); the 10-minute rule applies to the notifications (step 8a), not to the state shown in the UI. S.M.A.R.T. data is cached per drive for `drives.smart_cache_seconds` (default 60 s, 30–3600), which also sets the poll interval of the live view; the 10-minute check interval below is a setting of the notifications (step 8a). Self-tests and scheduled self-tests follow in a later step. **Step 9** added wiping a drive that is not in use (partition tables, signatures, ZFS labels; typed confirmation, command preview, the result is checked), so that it can be used for a new pool. It is not a secure erase.
-- Start self-tests (short, long) and show results
+- Self-tests (start, progress, results, schedule): planned as P7 under [Agreed, in order of priority](#agreed-in-order-of-priority)
 - Pool operations use stable device names (`/dev/disk/by-id`)
-- **Scheduled S.M.A.R.T. self-tests:** Each drive can have its own schedule in cron format, separately for the short and the long test. Execution and input validation are the same as for scheduled scrubs. For each drive it can be set from which power states the test may wake the drive: always (default), do not wake from sleep, or do not wake from standby and sleep. A test skipped for that reason is noted in the audit log. The feature depends on the drive type (not available for NVMe); the UI hides unsupported options. Results appear in the drive view; a failed test triggers the "Drive and S.M.A.R.T." notification.
 
 ### Users and groups
 
@@ -326,11 +325,25 @@ The decisions below are made; what is implemented is ticked. P1 comes first.
   - [x] Separate small item: a private channel for reporting security vulnerabilities (`SECURITY.md`; see also "Third-party contributions" under Open items). Done: `SECURITY.md` asks for private reports through GitHub's private vulnerability reporting (enabled) or by e-mail.
 - **P4: Dashboard charts:** CPU, RAM, network, disk I/O and the size of the ZFS ARC. The history is kept in a ring buffer in memory (some hours); there is no persistent long-term storage, which is the job of external tools such as Netdata or Grafana.
 - **P5: Process list:** read-only, with name, CPU and RAM only; no command lines, and processes cannot be ended.
-- **P6: Log logins** (last): one line each in the application log (`journalctl -u hamstor`) for a successful login, a failed login, a logout and the end of a session (expired, or ended by the group re-check).
+- **P6: Log logins:** one line each in the application log (`journalctl -u hamstor`) for a successful login, a failed login, a logout and the end of a session (expired, or ended by the group re-check).
   - A failed login is the same line for an unknown user and a wrong password, so that the log gives no hint whether an account exists, and it shows the source address (`auth.PeerIP`, never `X-Forwarded-For`).
   - Never a password, session token or serial number.
   - To decide when it is built: whether the user name belongs into the success line only. A failed attempt can carry a mistyped password in the user field, or names of accounts that do not exist.
   - Described in `docs/AUTH.md`, which today says that individual attempts are not logged. The WARN at the start of a lockout stays as it is.
+- **P7: S.M.A.R.T. self-tests:**
+  - [x] Exists already: the drive page shows the self-test log that smartctl reports (type, result, power-on hours; ATA and NVMe), display only. hamstor starts no tests.
+  - [ ] Start a short and an extended self-test from the drive page: `smartctl -t short` or `-t long`, with the fixed program path and no shell. A test only reads the data on the drive, but the extended one takes hours and loads the drive; the dialog says so and asks for a plain confirmation.
+  - [ ] Show the progress of a running test on the drive page, next to the self-test log (history with results).
+  - [ ] A failed self-test raises an alert through the existing notifications (group "Drive and S.M.A.R.T."), with the same rules as the other alerts: the drive is named by kernel name and position, never with its full serial number or a by-id name (`internal/driveid`).
+  - [ ] Optional later: a schedule per drive, separately for the short and the extended test (e.g. short weekly or monthly, extended every few months), kept in hamstor's own configuration like the snapshot policies.
+    - Cron format; execution and input validation as for scheduled scrubs.
+    - For each drive it can be set from which power states a test may wake it: always (default), not from sleep, or not from standby and sleep. A test skipped for that reason is noted in the audit log.
+    - The UI hides options that the drive type does not support. Noted earlier: not available for NVMe; to be checked again when it is built.
+  - Limits:
+    - USB bridges often do not pass self-tests on.
+    - SAS drives report the self-test log in another format (`smartctl -d scsi`); not tested.
+    - Behind an HBA in IT mode, SATA drives show their S.M.A.R.T. attributes (tested on 2026-12-29 with an LSI SAS2008 HBA). Whether self-tests can be started through such an HBA is to be confirmed; the maintainer checks it with `smartctl` by hand.
+  - Testing: a test starts only on a drive that the user chose in the dialog. Automated tests of the feature use fixtures, never a real drive.
 
 ### Further points, without an order
 
