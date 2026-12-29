@@ -340,9 +340,9 @@ The decisions below are made; what is implemented is ticked. P1 comes first.
     - For each drive it can be set from which power states a test may wake it: always (default), not from sleep, or not from standby and sleep. A test skipped for that reason is noted in the audit log.
     - The UI hides options that the drive type does not support. Noted earlier: not available for NVMe; to be checked again when it is built.
   - Limits:
-    - USB bridges often do not pass self-tests on.
+    - USB bridges often do not pass self-tests on; not tested.
     - SAS drives report the self-test log in another format (`smartctl -d scsi`); not tested.
-    - Behind an HBA in IT mode, SATA drives show their S.M.A.R.T. attributes (tested on 2026-12-29 with an LSI SAS2008 HBA). Whether self-tests can be started through such an HBA is to be confirmed; the maintainer checks it with `smartctl` by hand.
+    - Behind an HBA in IT mode, SATA drives show their S.M.A.R.T. attributes (tested on 2026-12-29 with an LSI SAS2008 HBA). Self-tests can be started through it, too: on the same day, a short one, started by hand with `smartctl` on a SATA drive (WD Red 2.5-inch, 1 TB) behind an LSI SAS2008 HBA with IT firmware, was accepted and ended with "Completed without error" in the self-test log of the drive.
   - Testing: a test starts only on a drive that the user chose in the dialog. Automated tests of the feature use fixtures, never a real drive.
 
 ### Further points, without an order
