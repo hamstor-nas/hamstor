@@ -312,6 +312,10 @@ hamstor is published openly under AGPL-3.0-only. The tasks are ordered by whethe
   - [x] `docs/SHARES.md` (section "Network") and `docs/INSTALL.md` give the optional hint.
   - [x] The dialog "Set up…" on the Shares page shows it, too.
 - [ ] **Values that are not read yet:** TRIM support, SCT ERC (timeouts for reading and writing), ATA security state, APM level, lowest and highest lifetime temperature (a minimum of 0 is not a measured value) from smartctl; `msgid`, `moreinfo` and `errlist` from `zpool status` (`errlist` only comes with `-v` and can contain `<metadata>:<0x0>`, which is not a file).
+- [ ] **Self-test log: symbol for interrupted tests (polish).** Show "Interrupted (host reset)" with a neutral info symbol (for example a small light bulb) instead of no symbol.
+- [ ] **Link in the warning about directory rights (polish).** The text mentions `SHARES.md` as plain text: make it a link to the documentation on GitHub.
+- [ ] **Number of missing drives in the pool alert (polish).** **Decided:** the alert for a `DEGRADED` pool says how many drives of which group are missing (for example "1 of 2 drives in mirror-0 missing"), without any identifier or serial number.
+- [ ] **Placeholder for a missing drive (polish, idea).** The drive list shows a placeholder row for a missing member of a pool (for example "missing, member of pool X, group mirror-0"), taken from the pool's own data, without any identifier or serial number, so that the gap is visible in the drive list, too. To be done together with the number of missing drives in the pool alert (above), so that both places name the problem.
 
 ## Future extensions
 
