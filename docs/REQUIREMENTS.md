@@ -136,7 +136,8 @@ Description: [`SHARES.md`](SHARES.md).
 - **Decided:** users and groups get "read" or "read/write" per share. No guest access, no printers, no home shares, no NetBIOS; at least SMB 3 with signing, and encryption if the client can.
 - **Decided:** hamstor does not change owners or rights of files, does not install or enable Samba (the package only suggests it, as Debian starts it at once) and does not change the firewall.
 - **Status:** setup, shares, access rights, SMB passwords with locking and unlocking, and the protection of shared datasets are implemented.
-- **Tested on the physical test machine** (Debian 13, Samba 4.22): SMB shares verified with smbclient: SMB3_11 with AES-128-GCM encryption, signing, guest and SMB1/SMB2 refused, lock/unlock, no password in the journal. Not tested: real Windows and macOS clients (see open items).
+- **Tested on the physical test machine** (Debian 13, Samba 4.22): SMB shares verified with smbclient: SMB3_11 with AES-128-GCM encryption, signing, guest and SMB1/SMB2 refused, lock/unlock, no password in the journal.
+- **Tested with real Windows clients** on 2026-12-29 (package 0.1.0, Debian 13, Samba 4.22): Windows 10 22H2 and Windows 11 24H2; results in [`SHARES.md`](SHARES.md#tested-clients). macOS not tested yet (see open items).
 
 ### System
 
@@ -296,8 +297,9 @@ hamstor is published openly under AGPL-3.0-only. The tasks are ordered by whethe
 - [x] **Show paused and canceled scrubs correctly.** A scrub is paused only while its state is `SCANNING` and `scrub_pause` is not 0. After a paused scrub was canceled, `scrub_pause` keeps the old time, also in the output of a pool that is degraded later; such a scrub is canceled, neither paused nor active. The UI showed both correctly already; the API value `scan.paused` is fixed, too.
 - [ ] **Misleading progress of a short resilver.** After a disk was offline only briefly, ZFS reports the whole allocated pool as the total, but only the difference has to be copied. The bar stops at about 9 % (in the sample) and then jumps to finished, and the remaining time is too long. Needs a better calculation or display.
 - [ ] **NFS exports with real client machines.** Only the client of the same machine has been tested (loopback). Test mounting, rights and UID matching from another Linux machine and from macOS (NFSv4.0) over a network, and on the physical test machine.
-- [ ] **SMB shares with real Windows and macOS clients.** Only `smbclient` and the Linux kernel client have been tested (encryption, signing, refused guest and old protocols). Test access, passwords and locking from Windows 10/11 and a current macOS.
-  - [ ] Windows 10 and Windows 11: the maintainer tests them with real clients; the results go into the known limitations in `CHANGELOG.md`.
+- [ ] **SMB shares with real Windows and macOS clients.** Tested so far: `smbclient`, the Linux kernel client (encryption, signing, refused guest and old protocols) and Windows. Open: macOS. NFS with real clients is an item of its own (above) and stays open, too.
+  - [x] Windows 10 and Windows 11: tested by the maintainer on 2026-12-29 with Windows 10 Pro 22H2 and Windows 11 Pro N 24H2 against package 0.1.0 on Debian 13 with Samba 4.22, all OK. Results in [`SHARES.md`](SHARES.md#tested-clients), short in `CHANGELOG.md` under "Unreleased". Locking a user ("Lock SMB") is not among the recorded results.
+  - [ ] A current macOS: access, passwords and locking.
 - [x] **nmbd keeps running after "Set up…" (polish, not blocking).** hamstor disables NetBIOS (`disable netbios = yes`), but Debian's `nmbd` service stays enabled and running. **Decided:** hamstor does not stop or disable it by itself, because it did not set the service up. With `disable netbios = yes`, `nmbd` listens on nothing (verified on the physical test machine: no sockets on UDP 137/138), so there is no security effect. To do: the setup page and `docs/SHARES.md` show `systemctl disable --now nmbd` as an optional hint.
   - [x] `docs/SHARES.md` (section "Network") and `docs/INSTALL.md` give the optional hint.
   - [x] The dialog "Set up…" on the Shares page shows it, too.

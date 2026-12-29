@@ -14,6 +14,9 @@ All notable changes to hamstor are documented in this file. The format is based 
 - NFS exports: write access for a client outside of private networks needs an extra confirmation in the dialog, and the API refuses it without `"confirm_public_write": true` (`nfs_public_write_unconfirmed`). Read-only access and private networks are unchanged. See `docs/NFS.md`.
 - Shares: the hint about the rights of a shared directory says that it concerns only this share (its directory and those above it), not the pool or other shares, and points to "File permissions" in `docs/SHARES.md`.
 
+### Documentation
+- Network shares (SMB) tested with Windows 10 22H2 and Windows 11 24H2 on 2026-12-29 (package 0.1.0, Debian 13, Samba 4.22): SMB 3.1.1 with encryption, files and folders, a file of about 6 GB at the full speed of a 1 Gbit/s network, refused access, and a restart of the server. macOS is not tested yet, and neither is NFS with real clients. `docs/SHARES.md` has the new sections "Tested clients" and "Notes for Windows".
+
 ### Development
 - `make linkcheck` (part of `make lint`) checks the links in all tracked Markdown files offline: files, anchors with GitHub's heading slugs, and links to this repository on GitHub. It is a development tool in `tools/linkcheck` and not part of the package.
 - `packaging/release/build-in-container.sh` reuses an existing build image unless `HAMSTOR_REFRESH=1` is set, so that a second build gets the same `build_image_id`, and logs the ID of the image it uses.
