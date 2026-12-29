@@ -228,8 +228,11 @@ Tested on 2026-12-29 with the released package 0.1.0 on Debian 13 with Samba 4.2
 |---|---|---|---|
 | Windows 11 Pro N 24H2 (build 26100.9711) | 3.1.1 | on: AES-128-GCM, signing AES-128-CMAC (`smbstatus`) | OK |
 | Windows 10 Pro 22H2 (build 19045.6456) | 3.1.1 | on (algorithm not recorded) | OK |
+| Linux, Debian 13 (kernel 6.12.122+deb13-amd64, `mount.cifs` from cifs-utils 7.4) | 3.1.1 | on: AES-128-GCM, signing AES-128-CMAC | OK |
 
-On both, unless noted otherwise:
+The server encrypts even when the client does not ask for it: the Linux client was mounted without the option `seal`.
+
+On both Windows clients, unless noted otherwise:
 
 - **Files:** signing in with "Connect using different credentials"; creating, renaming, copying and deleting files and folders; editing and saving a text file.
 - **Large file:** an ISO image of about 6 GB, copied to the share and back, with about 112 to 113 MB/s (the limit of the 1 Gbit/s network) and the same SHA-256 before and after.
@@ -237,13 +240,18 @@ On both, unless noted otherwise:
 - **Refused access:** a wrong password and an unknown user get the same message; no guest access; `net view` without signing in gets "Access denied" (system error 5) and no list of shares. A user who is not named in the share is refused (tested with Windows 10 only).
 - **Restart of the server** while the drive was connected: access works again afterwards without any action.
 
+On the Linux client, mounted with `mount -t cifs ... -o username=...,vers=3.1.1`:
+
+- **Files:** creating, reading, renaming and deleting a text file.
+- **Large file:** an ISO image of about 6 GB, copied to the share, with the same SHA-256 as the source. The speed was limited by the network adapter of the client and is not recorded.
+
 **Not tested:**
 
 - macOS,
-- Linux clients with a mounted share (`cifs`) in this test,
+- Linux with other kernel versions or other mount options (e.g. other values of `sec=`), and `smbclient` for working with files,
 - Windows Home editions, Windows Server and Windows older than 10,
 - Windows 10 before version 1607, which would use AES-CCM,
-- shares used by several users at the same time.
+- shares used by several clients or users at the same time.
 
 NFS has not been tested with real clients either, see [`NFS.md`](NFS.md#tested).
 
