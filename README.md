@@ -4,7 +4,7 @@ The name is always written in lowercase: hamstor.
 
 Web interface for ZFS-based NAS, running on Debian: not only display users, drives, ZFS and system settings, but set them up and configure them directly, including live status and S.M.A.R.T. values.
 
-> **Status:** Early development. The requirements for version 0.1 are in [`docs/REQUIREMENTS.md`](https://github.com/hamstor-nas/hamstor/blob/main/docs/REQUIREMENTS.md). The current code has login via PAM, a pools module with live status and write actions (scrub, clear errors, create, export and import with root pool protection, device offline/online/replace), datasets (create, change, destroy), snapshots (create, destroy, roll back to the newest one, automatic ones with retention), a drives module with S.M.A.R.T. and a wipe function for unused drives, alerts with e-mail notifications, users and groups, network shares over SMB and NFS, and a dashboard; the other modules are not built yet.
+> **Status:** Early development. The requirements are in [`docs/REQUIREMENTS.md`](https://github.com/hamstor-nas/hamstor/blob/main/docs/REQUIREMENTS.md). The current code has login via PAM, a pools module with live status and write actions (scrub, clear errors, create, export and import with root pool protection, device offline/online/replace), datasets (create, change, destroy), snapshots (create, destroy, roll back to the newest one, automatic ones with retention), a drives module with S.M.A.R.T. and a wipe function for unused drives, alerts with e-mail notifications, users and groups, network shares over SMB and NFS, and a dashboard; the other modules are not built yet.
 
 ## Disclaimer
 

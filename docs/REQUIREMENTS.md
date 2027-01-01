@@ -1,6 +1,6 @@
 # Requirements: hamstor - web interface for ZFS-based NAS
 
-Status: 2026-11-20 · applies to version 0.1 (planned)
+Status: 2027-01-01 · written for version 0.1 (released as 0.1.0 on 2026-12-25) and continued for later versions
 
 ## Vision
 
