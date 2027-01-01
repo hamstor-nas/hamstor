@@ -6,6 +6,13 @@ All notable changes to hamstor are documented in this file. The format is based 
 
 ## [0.2.0] - 2027-01-01
 
+### Known limitations
+- Network shares (SMB) have not been tested with macOS clients.
+- NFS exports have not been tested with real remote clients, only with a client on the same machine.
+- A drive that is missing from a degraded pool is not in the drive list. The alert in the web interface only says that the pool is degraded; the e-mail about it names the position of the drive.
+- Systems that boot from ZFS have not been tested, including the protection of their root pool.
+- hamstor is a hobby project, provided without warranty; see the disclaimer in the [README](https://github.com/hamstor-nas/hamstor/blob/main/README.md#disclaimer).
+
 ### Added
 - Dashboard: the System card shows the memory errors that the kernel's EDAC drivers count since the system started, corrected and uncorrectable, per memory controller, with the modules that have errors. Without a memory controller in `/sys/devices/system/edac/mc` it says "ECC not detected", not "no ECC": the EDAC driver may not be loaded. hamstor only reads these files. `GET /api/system` has the new field `ecc`. See `docs/DASHBOARD.md`.
 - Notifications: uncorrectable memory errors raise a critical alert, with a new mail group "Memory" (`groups.memory`, on by default). Every new error while the alert is active is mailed as "Worse"; the alert is resolved when the counter is 0 again (after a reboot). See `docs/NOTIFICATIONS.md`.
