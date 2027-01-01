@@ -70,6 +70,8 @@ Rotate the key if it may be compromised (key file or backup lost or stolen, pass
 
 ## Release steps
 
+In these steps, `X.Y.Z` stands for the version being released.
+
 1. **Clean tree on an up-to-date `main`:**
 
    ```sh
@@ -80,7 +82,7 @@ Rotate the key if it may be compromised (key file or backup lost or stolen, pass
 2. **Tag** (annotated; `git tag -s` for a signed tag is fine, too). Do not push it yet:
 
    ```sh
-   git tag -a v0.1.0 -m "hamstor 0.1.0"
+   git tag -a vX.Y.Z -m "hamstor X.Y.Z"
    ```
 
 3. **Build in the container.** `HAMSTOR_REFRESH=1` builds the build image again with the newest Debian packages (security updates of the build tools):
@@ -89,23 +91,23 @@ Rotate the key if it may be compromised (key file or backup lost or stolen, pass
    HAMSTOR_REFRESH=1 packaging/release/build-in-container.sh
    ```
 
-   It refuses a tree with changes or untracked files, a tag that is not annotated or not `vMAJOR.MINOR.PATCH`, and the placeholder key. It clones HEAD, runs the Go and frontend tests and builds `dist/hamstor_0.1.0_amd64.deb` and `dist/hamstor_0.1.0_amd64.deb.buildinfo` (see [What the build does](#what-the-build-does)).
+   It refuses a tree with changes or untracked files, a tag that is not annotated or not `vMAJOR.MINOR.PATCH`, and the placeholder key. It clones HEAD, runs the Go and frontend tests and builds `dist/hamstor_X.Y.Z_amd64.deb` and `dist/hamstor_X.Y.Z_amd64.deb.buildinfo` (see [What the build does](#what-the-build-does)).
 
    Optional: run it a second time without `HAMSTOR_REFRESH`; the SHA-256 of the package must be the same as in the `.buildinfo` file. The second run reuses the build image of the first (it does not run `podman build` while the image exists), so `build_image_id` stays the same; the log shows which image ID is used.
 
-4. **Lintian:** `lintian -EvIL +pedantic dist/hamstor_0.1.0_amd64.deb` must show nothing but the known notes (see [Lintian](#lintian)).
+4. **Lintian:** `lintian -EvIL +pedantic dist/hamstor_X.Y.Z_amd64.deb` must show nothing but the known notes (see [Lintian](#lintian)).
 
-5. **Install test** on a clean Debian 13 VM (not the build machine): copy the package, `apt install ./hamstor_0.1.0_amd64.deb`, check that the service runs (`systemctl status hamstor`, `curl -k https://localhost:8443/api/health` shows the version), sign in with a member of `hamstor-admin`, then `apt purge hamstor` and check that `/etc/hamstor` and `/var/lib/hamstor` are gone.
+5. **Install test** on a clean Debian 13 VM (not the build machine): copy the package, `apt install ./hamstor_X.Y.Z_amd64.deb`, check that the service runs (`systemctl status hamstor`, `curl -k https://localhost:8443/api/health` shows the version), sign in with a member of `hamstor-admin`, then `apt purge hamstor` and check that `/etc/hamstor` and `/var/lib/hamstor` are gone.
 
 6. **Sign.** minisign asks for the passphrase in the terminal; type it there and nowhere else. Do not run this under `script`, in a CI job or with its output captured:
 
    ```sh
-   HAMSTOR_MINISIGN_KEY=<key file> packaging/release/sign.sh 0.1.0
+   HAMSTOR_MINISIGN_KEY=<key file> packaging/release/sign.sh X.Y.Z
    ```
 
    Before anything is signed, it checks the `.buildinfo` file and **stops with a clear message** if it does not belong to the package (name or SHA-256), has a line that `build-in-container.sh` does not write, or contains a trace of this machine: its host name (short or full), the user name, the home directory, the repository path, `/home/`, `/root` or `/tmp/` (see [The .buildinfo file](#the-buildinfo-file)). For a release the `.buildinfo` file must be there and name the tag. Old `SHA256SUMS` files are deleted first, so a refused run leaves nothing to upload.
 
-   It then writes `dist/SHA256SUMS` (the package and the `.buildinfo` file) and `dist/SHA256SUMS.minisig` with the trusted comment `hamstor 0.1.0: SHA256SUMS of hamstor_0.1.0_amd64.deb and hamstor_0.1.0_amd64.deb.buildinfo`, and checks both with the public key from the repository.
+   It then writes `dist/SHA256SUMS` (the package and the `.buildinfo` file) and `dist/SHA256SUMS.minisig` with the trusted comment `hamstor X.Y.Z: SHA256SUMS of hamstor_X.Y.Z_amd64.deb and hamstor_X.Y.Z_amd64.deb.buildinfo`, and checks both with the public key from the repository.
 
 7. **Verify like a user:**
 
@@ -113,13 +115,13 @@ Rotate the key if it may be compromised (key file or backup lost or stolen, pass
    packaging/release/verify.sh dist
    ```
 
-8. **Push the tag:** `git push origin v0.1.0`.
+8. **Push the tag:** `git push origin vX.Y.Z`.
 
-9. **GitHub Release** on `github.com/hamstor-nas/hamstor` (public by then): create a release for the tag `v0.1.0`, title `hamstor 0.1.0`, notes from the `CHANGELOG.md` section of the version, and upload exactly the four files. With the GitHub CLI:
+9. **GitHub Release** on `github.com/hamstor-nas/hamstor` (public by then): create a release for the tag `vX.Y.Z`, title `hamstor X.Y.Z`, notes from the `CHANGELOG.md` section of the version, and upload exactly the four files. With the GitHub CLI:
 
    ```sh
-   gh release create v0.1.0 --verify-tag --title "hamstor 0.1.0" --notes-file notes.md \
-       dist/hamstor_0.1.0_amd64.deb dist/hamstor_0.1.0_amd64.deb.buildinfo \
+   gh release create vX.Y.Z --verify-tag --title "hamstor X.Y.Z" --notes-file notes.md \
+       dist/hamstor_X.Y.Z_amd64.deb dist/hamstor_X.Y.Z_amd64.deb.buildinfo \
        dist/SHA256SUMS dist/SHA256SUMS.minisig
    ```
 
@@ -141,7 +143,7 @@ Rotate the key if it may be compromised (key file or backup lost or stolen, pass
 
 **Reproducibility:** with the same commit and the same build image, the package is identical byte for byte (two builds of the same commit gave the same SHA-256). The package version, the Debian changelog date and all file times come from git; Go builds with `-trimpath`; `gzip -n`, `xz` and `ar` are deterministic; `Installed-Size` is counted from the file sizes. A rebuild later with a newer build image (newer Go, Node.js or gcc from Debian) can give a different binary; the `.buildinfo` file records which versions were used. Pinning the base image by digest (`HAMSTOR_BASE_IMAGE=docker.io/library/debian@sha256:…`) does not pin the Debian packages installed on top; an exact rebuild of an old release would need the package versions from snapshot.debian.org, which the script does not do.
 
-**Development builds:** on any commit without a release tag the package gets the git-based version from `packaging/deb/version.sh` (for example `0.1.0+3.gabc1234`). `make deb` on the development machine still works for quick tests; release packages come only from the container.
+**Development builds:** on any commit without a release tag the package gets the git-based version from `packaging/deb/version.sh` (for example `X.Y.Z+3.gabc1234`). `make deb` on the development machine still works for quick tests; release packages come only from the container.
 
 ## The .buildinfo file
 
@@ -149,10 +151,10 @@ Rotate the key if it may be compromised (key file or backup lost or stolen, pass
 
 | Line | Example | Meaning |
 |---|---|---|
-| `package:` | `hamstor_0.1.0_amd64.deb` | the package it describes |
+| `package:` | `hamstor_X.Y.Z_amd64.deb` | the package it describes |
 | `sha256:` | 64 hex digits | the package's SHA-256 |
 | `commit:` | 40 hex digits | the git commit that was built |
-| `tag:` | `v0.1.0` or `none` | the release tag on that commit |
+| `tag:` | `vX.Y.Z` or `none` | the release tag on that commit |
 | `source_date_epoch:` | `1797457166` | the commit time, used for all times in the package |
 | `base_image:` | `docker.io/library/debian:trixie` | the base image name |
 | `base_image_digest:` | `sha256:…` | the exact base image |
