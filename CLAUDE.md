@@ -15,7 +15,7 @@ hamstor is a web interface for ZFS-based NAS, running on Debian, used to set up 
 - **Secrets:** Never store in plaintext, never in logs, never in error messages or command arguments. Login exclusively via PAM.
 - **Logging:** journald. Audit log for every write action (time, user, source IP, action, target, result, old and new value) and a separate application and error log.
 - **Destructive actions** (delete pool, rollback, delete user) need explicit confirmation in the UI. The root pool is protected against deleting and exporting.
-- **New requirements** go into `docs/REQUIREMENTS.md` under "Future extensions". Do not build anything that is not listed there for version 0.1 without asking first.
+- **New requirements** go into `docs/REQUIREMENTS.md` under "Future extensions". Do not build anything that `docs/REQUIREMENTS.md` does not list as agreed and in scope (including the priority list "Agreed, in order of priority") without asking first.
 
 ## License and file header
 
