@@ -120,10 +120,12 @@ In these steps, `X.Y.Z` stands for the version being released.
 9. **GitHub Release** on `github.com/hamstor-nas/hamstor` (public by then): create a release for the tag `vX.Y.Z`, title `hamstor X.Y.Z`, notes from the `CHANGELOG.md` section of the version, and upload exactly the four files. With the GitHub CLI:
 
    ```sh
-   gh release create vX.Y.Z --verify-tag --title "hamstor X.Y.Z" --notes-file notes.md \
+   gh release create vX.Y.Z --verify-tag --prerelease --title "hamstor X.Y.Z" --notes-file notes.md \
        dist/hamstor_X.Y.Z_amd64.deb dist/hamstor_X.Y.Z_amd64.deb.buildinfo \
        dist/SHA256SUMS dist/SHA256SUMS.minisig
    ```
+
+   The flag `--prerelease` applies to versions before 1.0 and is dropped from 1.0 on.
 
    Upload the `.buildinfo` file exactly as `sign.sh` checked and signed it; do not edit it afterwards (the checksum would no longer match).
 
